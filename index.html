@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diário de treino</title>
 <meta name="claude:search" content="Aplicativo web de diário de treino pessoal, focado em celular, com abas Treino e Corpo na barra inferior. Na aba Corpo registra peso e medidas em cm e mostra a evolução em gráfico. Tem modo escuro, backup e restauração em arquivo JSON. Permite cadastrar exercícios por grupo muscular, montar treinos reordenáveis e registrar o treino do dia com séries, repetições, peso, tonelagem, cardio e recordes pessoais, e ver o histórico num calendário mensal com recordes e estatísticas. Visual minimalista em cinza claro e cards brancos, como uma planilha com cara de app moderno. Também chamado de workout log ou caderno de academia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,11 +135,12 @@ html.dark,html.dark body{background:#0B1018;color:#E2E8F0}
 .dark input::placeholder,.dark textarea::placeholder{color:#5B6B83}
 .dark ::selection{background:rgba(96,165,250,.35)}
 </style>
-<meta name="theme-color" content="#1E3A8A">
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Treino">
 </head>
@@ -1315,6 +1316,7 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
   const [cardioOpen, setCardioOpen] = useState(false);
   const [cardioEdit, setCardioEdit] = useState(null);
   const [summary, setSummary] = useState(null);
+  const [creatingW, setCreatingW] = useState(false);
   const exMap = useMemo(() => Object.fromEntries(exercises.map(e => [e.id, e])), [exercises]);
   const sortedW = useMemo(() => [...workouts].sort(byName), [workouts]);
   const effIds = w => [...new Set(w.items.filter(i => exMap[i]))];
@@ -1335,8 +1337,8 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
   const cardioMin = cardio.reduce((a, c) => a + num(c.min), 0);
   const canFinish = totalSets > 0 || cardioMin > 0;
 
-  const start = id => {
-    const w = workouts.find(x => x.id === id); if (!w) return;
+  const start = (id, wo) => {
+    const w = wo || workouts.find(x => x.id === id); if (!w) return;
     const ids = effIds(w);
     setOpen({});
     setDraft(d => ({
@@ -1347,6 +1349,11 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
       })),
       cardio: d ? d.cardio : []
     }));
+  };
+  const createW = name => {
+    const w = { id: uid(), name: uniqueName(name, workouts), items: [] };
+    setWorkouts(ws => [...ws, w]);
+    if (touched) setPendingSwitch(w.id); else start(w.id, w);
   };
   const choose = id => {
     if (!id || (draft && id === draft.workoutId)) return;
@@ -1417,8 +1424,8 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
           <p className="text-[14px] text-slate-600">{dateLabel}</p>
         </div>
         {sortedW.length === 0 && !fichaMissing ? (
-          <button onClick={() => go('treinos')} className="press mt-3 w-full h-12 rounded-xl border-2 border-dashed border-bright/40 text-bright font-semibold hover:bg-soft">
-            Crie um treino em Meus Treinos
+          <button onClick={() => setCreatingW(true)} className="press mt-3 w-full h-12 rounded-xl border-2 border-dashed border-bright/40 text-bright font-semibold hover:bg-soft">
+            + Criar novo treino
           </button>
         ) : (
           <label className="block mt-3">
@@ -1433,6 +1440,11 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
               <ChevronDown size={20} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
             </div>
           </label>
+        )}
+        {(sortedW.length > 0 || fichaMissing) && (
+          <button type="button" onClick={() => setCreatingW(true)} className="press mt-2 h-10 -ml-1 px-2 rounded-lg text-[14px] font-semibold text-bright flex items-center gap-1 hover:bg-soft">
+            <Plus size={17} strokeWidth={2.6} /> Criar novo treino
+          </button>
         )}
         {draft && (
           <div className="mt-3 flex items-center justify-between gap-2">
@@ -1490,6 +1502,7 @@ function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notif
       {discard && <Confirm text="Descartar rascunho?" sub="Tudo o que foi preenchido hoje será apagado." yesLabel="Descartar"
         onNo={() => setDiscard(false)} onYes={() => { setDraft(null); setDiscard(false); }} />}
       {summary && <Summary s={summary} onDone={concluir} notify={notify} />}
+      {creatingW && <NewWorkoutSheet onClose={() => setCreatingW(false)} onCreate={createW} />}
     </div>
   );
 }
