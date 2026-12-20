@@ -1,0 +1,2993 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diário de treino</title>
+<meta name="claude:search" content="Aplicativo web de diário de treino pessoal, focado em celular, com abas Treino e Corpo na barra inferior. Na aba Corpo registra peso e medidas em cm e mostra a evolução em gráfico. Tem modo escuro, backup e restauração em arquivo JSON. Permite cadastrar exercícios por grupo muscular, montar treinos reordenáveis e registrar o treino do dia com séries, repetições, peso, tonelagem, cardio e recordes pessoais, e ver o histórico num calendário mensal com recordes e estatísticas. Visual minimalista em cinza claro e cards brancos, como uma planilha com cara de app moderno. Também chamado de workout log ou caderno de academia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<script>try{if(JSON.parse(localStorage.getItem("dt.ui.tema"))==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<script src="https://cdn.tailwindcss.com/3.4.16"></script>
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],display:['Space Grotesk','Inter','system-ui','sans-serif']},colors:{bg:'#F4F6F9',navy:'#1E3A8A',bright:'#2563EB',soft:'#EFF6FF',mint:'#059669',line:'#DAE1EB'}}}}
+</script>
+<style>
+html,body{background:#F4F6F9;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,system-ui,sans-serif;color:#0F172A}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:none}}
+@keyframes drawerIn{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes popIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+.anim-screen{animation:fadeUp .22s ease-out both}
+@keyframes slideFromR{from{opacity:.4;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideFromL{from{opacity:.4;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.anim-sr{animation:slideFromR .24s ease-out both}.anim-sl{animation:slideFromL .24s ease-out both}
+@media (prefers-reduced-motion:reduce){.anim-sr,.anim-sl{animation:none}}
+.anim-fade{animation:fadeIn .18s ease-out both}
+.anim-sheet{animation:sheetUp .26s cubic-bezier(.2,.8,.2,1) both}
+.anim-drawer{animation:drawerIn .24s cubic-bezier(.2,.8,.2,1) both}
+.anim-pop{animation:popIn .18s ease-out both}
+.anim-toast{animation:toastIn .2s ease-out both}
+.acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.acc.open{grid-template-rows:1fr}
+.acc>div{overflow:hidden}
+.press{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease}
+.press:active{transform:scale(.98)}
+*{scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none;width:0;height:0}
+.toast-bar{animation:shrink 3s linear forwards}
+@keyframes shrink{from{width:100%}to{width:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---- Modo escuro ---- */
+.dark .bg-bg{background-color:#0B1018}
+.dark .bg-bg\/90{background-color:rgba(11,16,24,.9)}
+.dark .bg-bg\/95{background-color:rgba(11,16,24,.95)}
+.dark .bg-white{background-color:#151C29}
+.dark .bg-slate-50{background-color:#1A2332}
+.dark .bg-slate-100{background-color:#202A3B}
+.dark .bg-slate-200{background-color:#2B3648}
+.dark .bg-slate-900{background-color:#2B3648}
+.dark .bg-slate-900\/30{background-color:rgba(0,0,0,.5)}
+.dark .bg-slate-900\/40{background-color:rgba(0,0,0,.6)}
+.dark .bg-slate-300{background-color:#3B4A63}
+.dark .bg-soft{background-color:#16253F}
+.dark .bg-navy{background-color:#2347A8}
+.dark .bg-navy\/10{background-color:rgba(141,176,255,.14)}
+.dark .bg-navy\/\[\.06\]{background-color:rgba(141,176,255,.09)}
+.dark .bg-bright\/10{background-color:rgba(37,99,235,.24)}
+.dark .bg-mint\/10{background-color:rgba(5,150,105,.2)}
+.dark .bg-mint\/\[\.07\]{background-color:rgba(5,150,105,.13)}
+.dark .bg-\[\#ECFDF5\]{background-color:#0E2A24}
+.dark .bg-\[\#FFF7DB\]{background-color:#2E2508}
+.dark .bg-\[\#FFFBEB\]{background-color:#271F08}
+.dark .bg-amber-100{background-color:rgba(245,158,11,.2)}
+.dark .bg-amber-50{background-color:rgba(245,158,11,.12)}
+.dark .text-slate-900{color:#F1F5F9}
+.dark .text-slate-800{color:#E2E8F0}
+.dark .text-slate-700{color:#CBD5E1}
+.dark .text-slate-600{color:#B4C0D0}
+.dark .text-slate-500{color:#97A5BA}
+.dark .text-slate-400{color:#7C8BA1}
+.dark .text-slate-300{color:#5B6B83}
+.dark .text-navy{color:#8DB0FF}
+.dark .text-bright{color:#60A5FA}
+.dark .text-mint{color:#34D399}
+.dark .text-\[\#059669\]{color:#34D399}
+.dark .text-red-500{color:#F87171}
+.dark .text-red-600{color:#F87171}
+.dark .text-amber-700{color:#FBBF24}
+.dark .text-\[\#8A6508\]{color:#E5C15A}
+.dark .text-\[\#7A5600\]{color:#E8C766}
+.dark .text-\[\#9A7410\]{color:#D9B54A}
+.dark .text-\[\#5C4100\]{color:#F1D98A}
+.dark .text-\[\#B08A2A\]{color:#D9B54A}
+.dark .text-\[\#B8860B\]{color:#E0B83C}
+.dark .text-\[\#C99A0E\]{color:#E5B820}
+.dark .border-line{border-color:#2C3A52}
+.dark .sm\:border-line{border-color:#2C3A52}
+.dark .border-slate-100{border-color:#1E2837}
+.dark .border-slate-200{border-color:#2B3648}
+.dark .border-slate-300{border-color:#3B4A63}
+.dark .border-slate-400{border-color:#53627C}
+.dark .border-navy\/30{border-color:rgba(141,176,255,.35)}
+.dark .border-\[\#A7F3D0\]{border-color:#1F5A49}
+.dark .border-\[\#BFDBFE\]{border-color:#2A4A80}
+.dark .border-l-\[\#BFDBFE\]{border-left-color:#2A4A80}
+.dark .border-\[\#F0D98A\]{border-color:#6B5514}
+.dark .divide-line>:not([hidden])~:not([hidden]){border-color:#2C3A52}
+
+.tabular-nums,.font-display,h1{font-family:'Space Grotesk',Inter,system-ui,sans-serif}
+.card-e{box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.dark .border-line\/70{border-color:#2C3A52}
+.dark .seg-on{background-color:#2B3648;color:#F1F5F9}
+.dark .card-e{box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.dark .bg-\[\#C9D8F0\]{background-color:#3A5384}
+.dark .bg-\[\#1FA855\]{background-color:#1E9C50}
+.dark .hover\:bg-white:hover{background-color:#1B2434}
+.dark .hover\:bg-slate-50:hover{background-color:#1E293B}
+.dark .hover\:bg-slate-100:hover{background-color:#263348}
+.dark .hover\:bg-slate-700:hover{background-color:#3B4A63}
+.dark .hover\:bg-soft:hover{background-color:#1A2C4B}
+.dark .hover\:bg-\[\#E3EEFE\]:hover{background-color:#1E3358}
+.dark .hover\:bg-\[\#1a3278\]:hover{background-color:#1E3E96}
+.dark .hover\:bg-navy\/5:hover{background-color:rgba(141,176,255,.10)}
+.dark .hover\:bg-red-50:hover{background-color:rgba(239,68,68,.15)}
+.dark .hover\:text-slate-700:hover{color:#E2E8F0}
+.dark .hover\:text-slate-800:hover{color:#F1F5F9}
+.dark .hover\:text-bright:hover{color:#93C5FD}
+.dark .hover\:text-red-500:hover,.dark .hover\:text-red-600:hover{color:#FCA5A5}
+.dark .focus\:bg-white:focus{background-color:#151C29}
+.dark .focus\:border-navy:focus{border-color:#6C97F7}
+.dark .focus\:border-bright:focus{border-color:#60A5FA}
+.dark .focus\:border-mint:focus{border-color:#34D399}
+.dark .focus-visible\:outline-navy:focus-visible{outline-color:#8DB0FF}
+.dark .disabled\:bg-slate-300:disabled{background-color:#2B3648}
+.dark .disabled\:text-slate-300:disabled{color:#4A586D}
+.dark .placeholder\:text-slate-300::placeholder{color:#5B6B83}
+:root{--chart-line:#2563EB;--chart-grid:#E5E9F0;--chart-text:#94A3B8;--chart-dot:#fff}
+html.dark{color-scheme:dark;--chart-line:#60A5FA;--chart-grid:#243044;--chart-text:#7C8BA1;--chart-dot:#151C29}
+html.dark,html.dark body{background:#0B1018;color:#E2E8F0}
+.dark .shadow-xl,.dark .shadow-2xl,.dark .shadow-lg{--tw-shadow-color:rgba(0,0,0,.5)}
+.dark .bg-slate-900.text-white{color:#F1F5F9}
+.dark input::placeholder,.dark textarea::placeholder{color:#5B6B83}
+.dark ::selection{background:rgba(96,165,250,.35)}
+</style>
+<meta name="theme-color" content="#1E3A8A">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Treino">
+</head>
+<body>
+<div id="root"><div style="padding:40px;text-align:center;color:#64748B;font:15px Inter,system-ui,sans-serif">Carregando o diário de treino…</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+
+<script type="text/babel" data-presets="react">
+{
+const { useState, useEffect, useRef, useMemo, useCallback, useContext } = React;
+/* ---------- Ícones: SVG inline (sem dependências externas) ---------- */
+const mk = (...parts) => ({ size = 20, strokeWidth = 2, className = '', ...rest }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round"
+    className={'shrink-0 ' + className} aria-hidden="true" {...rest}>
+    {parts.map((p, i) => typeof p === 'string' ? <path key={i} d={p} /> : React.cloneElement(p, { key: i }))}
+  </svg>
+);
+const Menu = mk('M4 6h16', 'M4 12h16', 'M4 18h16');
+const Dumbbell = mk('M6.5 6.5v11', 'M17.5 6.5v11', 'M3.5 9v6', 'M20.5 9v6', 'M6.5 12h11');
+const PersonStanding = mk(<circle cx="12" cy="4.5" r="1.8" />, 'M6 8.5l6 2 6-2', 'M12 10.5v4', 'M9 21l3-6.5 3 6.5');
+const Plus = mk('M12 5v14', 'M5 12h14');
+const Trash2 = mk('M3 6h18', 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6', 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2', 'M10 11v6', 'M14 11v6');
+const ChevronDown = mk('M6 9l6 6 6-6');
+const ChevronRight = mk('M9 18l6-6-6-6');
+const ChevronLeft = mk('M15 18l-6-6 6-6');
+const ArrowUp = mk('M5 12l7-7 7 7', 'M12 19V5');
+const ArrowDown = mk('M12 5v14', 'M19 12l-7 7-7-7');
+const X = mk('M18 6L6 18', 'M6 6l12 12');
+const CalendarDays = mk(<rect x="3" y="4" width="18" height="18" rx="2" />, 'M16 2v4', 'M8 2v4', 'M3 10h18', 'M8 14h.01', 'M12 14h.01', 'M16 14h.01', 'M8 18h.01', 'M12 18h.01');
+const PlayCircle = mk(<circle cx="12" cy="12" r="10" />, 'M10 8l6 4-6 4z');
+const ClipboardList = mk(<rect x="8" y="2" width="8" height="4" rx="1" />, 'M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2', 'M12 11h4', 'M12 16h4', 'M8 11h.01', 'M8 16h.01');
+const Check = mk('M20 6L9 17l-5-5');
+const Pencil = mk('M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z');
+const Undo2 = mk('M9 14L4 9l5-5', 'M4 9h10.5a5.5 5.5 0 0 1 0 11H11');
+const History = mk('M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5', 'M12 7v5l3 2');
+const Trophy = mk('M8 21h8', 'M12 17v4', 'M7 4h10v5a5 5 0 0 1-10 0z', 'M7 6H4.5a2.5 2.5 0 0 0 2.6 4', 'M17 6h2.5a2.5 2.5 0 0 1-2.6 4');
+const HeartPulse = mk('M19.5 13.6C21 12 22 10.4 22 8.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 1.9 1 3.5 2.5 5.1L12 21z', 'M3.5 12h4l1.5-3 3 6 1.5-3h7');
+const Timer = mk(<circle cx="12" cy="13" r="8" />, 'M12 9v4l2.5 2', 'M10 2h4');
+const CheckCircle = mk(<circle cx="12" cy="12" r="10" />, 'M8 12.5l2.7 2.7L16 9.8');
+const Minus = mk('M5 12h14');
+const Info = mk(<circle cx="12" cy="12" r="10" />, 'M12 16v-4', 'M12 8h.01');
+
+/* ---------- Armazenamento: localStorage com plano B em memória ---------- */
+const memStore = {};
+let lsOk = false;
+try { const k = '__dt_test__'; window.localStorage.setItem(k, '1'); window.localStorage.removeItem(k); lsOk = true; } catch (e) { lsOk = false; }
+const store = {
+  get(key, fallback) {
+    try {
+      const raw = lsOk ? window.localStorage.getItem(key) : memStore[key];
+      return raw == null ? fallback : JSON.parse(raw);
+    } catch (e) { return fallback; }
+  },
+  set(key, val) {
+    const raw = JSON.stringify(val);
+    try { if (lsOk) window.localStorage.setItem(key, raw); else memStore[key] = raw; }
+    catch (e) { lsOk = false; memStore[key] = raw; }
+  },
+  remove(key) {
+    try { if (lsOk) window.localStorage.removeItem(key); } catch (e) {}
+    delete memStore[key];
+  }
+};
+let storeFrozen = false;
+const portal = el => ReactDOM.createPortal(el, document.body);
+let lockCount = 0;
+function useScrollLock() {
+  useEffect(() => {
+    lockCount++; document.body.style.overflow = 'hidden';
+    return () => { lockCount--; if (lockCount <= 0) { lockCount = 0; document.body.style.overflow = ''; } };
+  }, []);
+}
+function usePersisted(key, initial) {
+  const [v, setV] = useState(() => store.get(key, typeof initial === 'function' ? initial() : initial));
+  useEffect(() => { store.set(key, v); }, [key, v]);
+  return [v, setV];
+}
+
+/* ---------- Dados ---------- */
+const DEFAULT_CATS = ['Costas', 'Peito', 'Braço', 'Perna', 'Panturrilha', 'Abdômen'];
+const CatsCtx = React.createContext(null);
+const useCats = () => useContext(CatsCtx) || DEFAULT_CATS;
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const collator = new Intl.Collator('pt-BR', { numeric: true, sensitivity: 'base' });
+const byName = (a, b) => collator.compare(a.name, b.name);
+
+const SEED_EX = [
+  ['ex-puxada', 'Puxada Frontal', 'Costas'], ['ex-remada', 'Remada Curvada', 'Costas'], ['ex-remadabaixa', 'Remada Baixa', 'Costas'], ['ex-pulldown', 'Pulldown', 'Costas'],
+  ['ex-supino', 'Supino Reto', 'Peito'], ['ex-supinoinc', 'Supino Inclinado', 'Peito'], ['ex-crucifixo', 'Crucifixo', 'Peito'], ['ex-flexao', 'Flexão', 'Peito'],
+  ['ex-rosca', 'Rosca Direta', 'Braço'], ['ex-martelo', 'Rosca Martelo', 'Braço'], ['ex-triceps-corda', 'Tríceps Corda', 'Braço'], ['ex-triceps-testa', 'Tríceps Testa', 'Braço'],
+  ['ex-agach', 'Agachamento Livre', 'Perna'], ['ex-legpress', 'Leg Press 45°', 'Perna'], ['ex-extensora', 'Cadeira Extensora', 'Perna'], ['ex-flexora', 'Mesa Flexora', 'Perna'], ['ex-stiff', 'Stiff', 'Perna'],
+  ['ex-pant', 'Panturrilha em Pé', 'Panturrilha'], ['ex-pant-sent', 'Panturrilha Sentado', 'Panturrilha'],
+  ['ex-abs-supra', 'Abdominal Supra', 'Abdômen'], ['ex-prancha', 'Prancha', 'Abdômen'], ['ex-elev-pernas', 'Elevação de Pernas', 'Abdômen'],
+].map(([id, name, cat]) => ({ id, name, cat }));
+const DEFAULT_EXERCISES = SEED_EX;
+const SEED_WO = [{ id: 'wo-upper1', name: 'Upper 1', items: ['ex-supino', 'ex-remada', 'ex-rosca'] }];
+
+/* ---------- UI básica ---------- */
+const Card = ({ className = '', children, ...p }) =>
+  <div className={'bg-white border border-line rounded-2xl card-e ' + className} {...p}>{children}</div>;
+
+const IconBtn = ({ label, onClick, children, className = '' }) =>
+  <button type="button" aria-label={label} title={label} onClick={onClick}
+    className={'press h-11 w-11 shrink-0 grid place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy ' + className}>
+    {children}
+  </button>;
+
+function Sheet({ title, onClose, z = 60, children }) {
+  useScrollLock();
+  useEffect(() => {
+    const k = e => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  return portal(
+    <div className="fixed inset-0 flex items-end justify-center" style={{ zIndex: z }}>
+      <div className="anim-fade absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={title} className="anim-sheet relative w-full max-w-[480px] bg-white rounded-t-3xl shadow-2xl max-h-[88vh] max-h-[88dvh] flex flex-col pb-[env(safe-area-inset-bottom)]">
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-slate-200" />
+        <div className="flex items-center justify-between gap-3 pl-5 pr-4 pt-2 pb-3">
+          <h2 className="text-[18px] font-bold">{title}</h2>
+          <button type="button" aria-label="Fechar" onClick={onClose}
+            className="press h-10 w-10 grid place-items-center rounded-full bg-slate-900 text-white hover:bg-slate-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy">
+            <X size={20} strokeWidth={2.5} />
+          </button>
+        </div>
+        <div className="overflow-y-auto px-5 pb-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function Confirm({ text, sub, onYes, onNo, yesLabel = 'Excluir', danger = true, delay = 0 }) {
+  const [ready, setReady] = useState(!delay);
+  useEffect(() => { if (!delay) return; const t = setTimeout(() => setReady(true), delay); return () => clearTimeout(t); }, []);
+  return portal(
+    <div className="fixed inset-0 z-[70] grid place-items-center p-6">
+      <div className="anim-fade absolute inset-0 bg-slate-900/40" onClick={onNo} />
+      <div role="alertdialog" aria-modal="true" className="anim-pop relative w-full max-w-[340px] bg-white rounded-2xl p-5 shadow-xl">
+        <p className="text-[17px] font-semibold">{text}</p>
+        {sub && <p className="mt-1.5 text-[15px] text-slate-500">{sub}</p>}
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <button onClick={onNo} className="press h-11 rounded-xl border border-line font-medium text-slate-700 hover:bg-slate-50">Cancelar</button>
+          <button onClick={onYes} disabled={!ready} className={'press h-11 rounded-xl text-white font-semibold disabled:opacity-50 ' + (danger ? 'bg-red-600 hover:bg-red-700' : 'bg-navy hover:bg-[#1a3278]')}>{yesLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Toast({ toast, onUndo }) {
+  if (!toast) return null;
+  return (
+    <div key={toast.key} className="anim-toast fixed left-1/2 z-[80] w-[calc(100%-32px)] max-w-[448px] bottom-[calc(74px+env(safe-area-inset-bottom))]" style={{ transform: 'translateX(-50%)' }}>
+      <div className="relative overflow-hidden rounded-xl bg-slate-900 text-white shadow-lg">
+        <div className="flex items-center gap-3 pl-4 pr-1.5 py-1.5">
+          <span className="flex-1 text-[15px] truncate">{toast.msg}</span>
+          {toast.undo && (
+            <button onClick={onUndo} className="press flex items-center gap-1.5 h-10 px-3 rounded-lg font-semibold text-sky-300 hover:bg-white/10">
+              <Undo2 size={17} /> Desfazer
+            </button>
+          )}
+          {!toast.undo && <span className="w-2" />}
+        </div>
+        <div className="toast-bar absolute bottom-0 left-0 h-[3px] bg-sky-400/80" />
+      </div>
+    </div>
+  );
+}
+
+function InlineRename({ value, label, onSave, onCancel, className = '' }) {
+  const [v, setV] = useState(value);
+  const ok = v.trim().length > 0;
+  const submit = e => { e.preventDefault(); if (ok) onSave(v.trim()); };
+  return (
+    <form onSubmit={submit} className={'flex flex-1 min-w-0 items-center gap-1 ' + className}>
+      <input autoFocus aria-label={label} value={v} onChange={e => setV(e.target.value)} onFocus={e => e.target.select()}
+        onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
+        className="flex-1 min-w-0 h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-[16px] outline-none focus:border-navy focus:bg-white" />
+      <button type="submit" disabled={!ok} aria-label="Salvar nome" className="press h-11 w-11 shrink-0 grid place-items-center rounded-xl bg-navy text-white disabled:opacity-40"><Check size={18} strokeWidth={2.6} /></button>
+      <button type="button" onClick={onCancel} aria-label="Cancelar" className="press h-11 w-11 shrink-0 grid place-items-center rounded-xl text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+    </form>
+  );
+}
+
+/* Acordeão por grupo muscular */
+function CatAccordion({ cat, count, open, onToggle, onRename, onDelete, renaming, onRenameSave, onRenameCancel, children }) {
+  return (
+    <Card className="overflow-hidden">
+      {renaming ? (
+        <div className="flex items-center px-3 h-14"><InlineRename value={cat} label={'Novo nome do grupo ' + cat} onSave={onRenameSave} onCancel={onRenameCancel} /></div>
+      ) : (
+        <div className="flex items-center pr-1">
+          <button type="button" onClick={onToggle} aria-expanded={open}
+            className="press flex-1 min-w-0 flex items-center gap-3 pl-4 h-14 text-left hover:bg-slate-50">
+            <span className="flex-1 min-w-0 truncate font-semibold text-[16px]">{cat}</span>
+            <span className="text-[13px] font-medium text-slate-500 bg-slate-100 rounded-full px-2.5 py-0.5">{count}</span>
+            <ChevronDown size={18} className={'text-slate-400 transition-transform duration-200 ' + (open ? 'rotate-180' : '')} />
+          </button>
+          {onRename && <IconBtn label={'Renomear grupo ' + cat} onClick={onRename} className="text-slate-500"><Pencil size={17} /></IconBtn>}
+          {onDelete && <IconBtn label={'Excluir grupo ' + cat} onClick={onDelete} className="text-red-500 hover:bg-red-50"><Trash2 size={17} /></IconBtn>}
+        </div>
+      )}
+      <div className={'acc ' + (open ? 'open' : '')}><div inert={open ? undefined : ''}>{children}</div></div>
+    </Card>
+  );
+}
+
+/* ---------- Sequência semanal (foguinho) ---------- */
+const GOAL_KEY = 'dt.meta.semanal.v1';
+const FLAME_LV = [
+  { at: 0, name: 'Brasa apagada', tag: 'início' }, { at: 1, name: 'Faísca', tag: '1 sem' },
+  { at: 2, name: 'Chama firme', tag: '2 sem' }, { at: 4, name: 'Fogo aceso', tag: '1 mês' },
+  { at: 8, name: 'Chama forte', tag: '2 meses' }, { at: 12, name: 'Chama intensa', tag: '3 meses' },
+  { at: 26, name: 'Chama épica', tag: '6 meses' }, { at: 52, name: 'Chama Master', tag: '1 ano' },
+];
+const levelOf = n => { let l = 0; FLAME_LV.forEach((f, i) => { if (n >= f.at) l = i; }); return l; };
+const addDaysStr = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return toStr(d); };
+const mondayOf = s => { const d = parseYmd(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return toStr(d); };
+function weekStats(hist, goal, today) {
+  const days = {};
+  hist.forEach(h => { if (!h.date) return; const w = mondayOf(h.date); (days[w] = days[w] || new Set()).add(h.date); });
+  const cnt = w => (days[w] ? days[w].size : 0);
+  const cw = mondayOf(today);
+  let streak = 0, w = addDaysStr(cw, -7);
+  while (cnt(w) >= goal) { streak++; w = addDaysStr(w, -7); }
+  let best = 0, run = 0;
+  const ws = Object.keys(days).sort();
+  if (ws.length) for (let x = ws[0]; x < cw; x = addDaysStr(x, 7)) { if (cnt(x) >= goal) { run++; if (run > best) best = run; } else run = 0; }
+  return { streak, best: Math.max(best, streak), thisWeek: cnt(cw) };
+}
+const FP = 'M32 4C34 14 48 22 48 38C48 50 41 58 32 58C23 58 16 50 16 38C16 30 21 26 24 20C25 26 28 28 30 28C29 20 30 11 32 4Z';
+const FC = 'M32 30C33 36 40 40 40 47C40 53 36.5 56 32 56C27.5 56 24 53 24 47C24 40 30 37 32 30Z';
+const sc = (x, y, s) => 'translate(' + x + ' ' + y + ') scale(' + s + ') translate(-32 -60)';
+const star = (x, y, s, c, k) => <path key={k} d={`M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z`} fill={c} />;
+function Flame({ level, size = 56 }) {
+  const id = 'fl' + React.useId().replace(/:/g, '');
+  const U = k => 'url(#' + id + k + ')';
+  const G = (k, a, b) => <linearGradient id={id + k} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>;
+  const H = (k, c, o) => <radialGradient id={id + k}><stop offset="0" stopColor={c} stopOpacity={o} /><stop offset="1" stopColor={c} stopOpacity="0" /></radialGradient>;
+  const dot = (x, y, r, c) => <circle key={x + '_' + y} cx={x} cy={y} r={r} fill={c} />;
+  let inner;
+  if (level === 0) inner = (<>
+    <ellipse cx="32" cy="52" rx="19" ry="6" fill="#475569" /><ellipse cx="32" cy="49" rx="15" ry="5.5" fill="#64748B" />
+    <ellipse cx="27" cy="47.5" rx="5" ry="2.6" fill="#94A3B8" /><ellipse cx="38" cy="48.5" rx="4" ry="2.2" fill="#7C8BA1" />
+    <path d="M32 41c-3-4 3-6 0-11" fill="none" stroke="#94A3B8" strokeWidth="2" strokeLinecap="round" opacity=".55" /></>);
+  else if (level === 1) inner = (<>
+    <ellipse cx="32" cy="55" rx="13" ry="3.6" fill="#64748B" opacity=".55" />
+    <g transform={sc(32, 56, .46)}><path d={FP} fill="#FDE68A" /><path d={FC} fill="#FEF9C3" /></g></>);
+  else if (level === 2) inner = (<><defs>{G('a', '#FB923C', '#FDBA74')}</defs>
+    <g transform={sc(32, 60, .86)}><path d={FP} fill={U('a')} /><path d={FC} fill="#FEF3C7" opacity=".92" /></g></>);
+  else if (level === 3) inner = (<><defs>{G('a', '#EA580C', '#FB923C')}</defs>
+    <g transform={sc(15, 60, .6)}><path d={FP} fill="#F97316" /></g><g transform={sc(49, 60, .6)}><path d={FP} fill="#F97316" /></g>
+    <g transform={sc(32, 60, .94)}><path d={FP} fill={U('a')} /><path d={FC} fill="#FACC15" /><path d={FC} fill="#FEF9C3" transform="translate(32 56) scale(.5) translate(-32 -56)" /></g></>);
+  else if (level === 4) inner = (<><defs>{G('a', '#B91C1C', '#FB923C')}</defs>
+    <g transform={sc(14, 60, .58)}><path d={FP} fill="#DC2626" /></g><g transform={sc(50, 60, .62)}><path d={FP} fill="#EA580C" /></g>
+    <path d={FP} fill={U('a')} /><path d={FC} fill="#FBBF24" /><path d={FC} fill="#FEF3C7" transform="translate(32 56) scale(.5) translate(-32 -56)" />
+    {dot(11, 24, 1.8, '#FCD34D')}{dot(54, 18, 1.5, '#FDBA74')}{dot(52, 44, 1.2, '#FCD34D')}{dot(8, 42, 1.4, '#FDBA74')}</>);
+  else if (level === 5) inner = (<><defs>{G('a', '#0369A1', '#22D3EE')}{H('h', '#22D3EE', .35)}</defs>
+    <circle cx="32" cy="36" r="29" fill={U('h')} />
+    <g transform={sc(14, 60, .58)}><path d={FP} fill="#0EA5E9" /></g><g transform={sc(50, 60, .62)}><path d={FP} fill="#0EA5E9" /></g>
+    <path d={FP} fill={U('a')} /><path d={FC} fill="#CFFAFE" /><path d={FC} fill="#fff" transform="translate(32 56) scale(.5) translate(-32 -56)" />
+    {dot(10, 22, 1.8, '#67E8F9')}{dot(55, 24, 1.5, '#A5F3FC')}{dot(54, 46, 1.3, '#67E8F9')}{dot(9, 44, 1.4, '#A5F3FC')}</>);
+  else if (level === 6) inner = (<><defs>{G('a', '#5B21B6', '#C084FC')}{G('c', '#F59E0B', '#FEF08A')}{H('h', '#FBBF24', .5)}</defs>
+    <circle cx="32" cy="34" r="31" fill={U('h')} />
+    <g transform={sc(13, 60, .6)}><path d={FP} fill="#7C3AED" /></g><g transform={sc(51, 60, .6)}><path d={FP} fill="#7C3AED" /></g>
+    <path d={FP} fill={U('a')} stroke="#FBBF24" strokeWidth="1.6" strokeLinejoin="round" /><path d={FC} fill={U('c')} />
+    {star(10, 20, 3.2, '#FDE68A', 'a')}{star(55, 24, 2.6, '#FDE68A', 'b')}{dot(53, 46, 1.4, '#FBBF24')}{dot(9, 44, 1.5, '#FBBF24')}</>);
+  else inner = (<><defs>{G('a', '#D97706', '#FDE68A')}{H('h', '#FEF3C7', .75)}</defs>
+    <circle cx="32" cy="36" r="31" fill={U('h')} />
+    <g transform={sc(32, 60, .86)}>
+      <path d={FP} fill={U('a')} stroke="#FBBF24" strokeWidth="1.4" strokeLinejoin="round" />
+      <path d={FP} fill="#FEF3C7" transform="translate(32 58) scale(.74) translate(-32 -58)" />
+      <path d={FC} fill="#fff" transform="translate(32 56) scale(.8) translate(-32 -56)" /></g>
+    <path d="M21 11L24 4.5L28.5 8.5L32 2L35.5 8.5L40 4.5L43 11Z" fill="#FBBF24" stroke="#D97706" strokeWidth="1" strokeLinejoin="round" />
+    <rect x="21" y="10.5" width="22" height="3" rx="1.5" fill="#F59E0B" />{dot(32, 7.5, 1.1, '#fff')}
+    {star(9, 24, 3.6, '#FDE68A', 'a')}{star(55, 20, 3, '#fff', 'b')}{star(56, 44, 2.6, '#FDE68A', 'c')}{star(8, 46, 2.4, '#fff', 'd')}</>);
+  return <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" className="shrink-0">{inner}</svg>;
+}
+
+function StreakDialog({ st, goal, setGoal, onClose }) {
+  useEffect(() => {
+    const k = e => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [onClose]);
+  const lv = levelOf(st.streak), nx = FLAME_LV[lv + 1];
+  const months = Math.floor(st.streak / 4), left = nx ? nx.at - st.streak : 0;
+  return portal(
+    <div className="fixed inset-0 z-[70] grid place-items-center p-6">
+      <div className="anim-fade absolute inset-0 bg-slate-900/40" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label="Sequência semanal" className="anim-pop relative w-full max-w-[340px] bg-white rounded-2xl p-5 shadow-xl">
+        <button type="button" aria-label="Fechar" onClick={onClose} className="press absolute right-2.5 top-2.5 h-9 w-9 grid place-items-center rounded-full text-slate-500 hover:bg-slate-100"><X size={18} /></button>
+        <div className="flex items-center gap-3 pr-8">
+          <Flame level={lv} size={60} />
+          <div className="min-w-0">
+            <p data-streak className="font-display text-[20px] font-bold leading-tight tabular-nums">
+              {st.streak} {st.streak === 1 ? 'semana' : 'semanas'}{st.streak >= 4 ? ' · ' + months + (months === 1 ? ' mês' : ' meses') : ''}
+            </p>
+            <p className="text-[13px] text-slate-500">{FLAME_LV[lv].name}</p>
+          </div>
+        </div>
+        <p className="mt-4 text-[15px] font-semibold tabular-nums">{st.thisWeek}/{goal} {goal === 1 ? 'treino' : 'treinos'} esta semana</p>
+        <div className="mt-2 grid grid-cols-7 gap-1.5" role="group" aria-label="Meta semanal de treinos">
+          {[1, 2, 3, 4, 5, 6, 7].map(n => (
+            <button key={n} type="button" onClick={() => setGoal(n)} aria-pressed={goal === n}
+              className={'press h-10 rounded-xl border font-display text-[16px] font-bold ' + (goal === n ? 'bg-navy border-navy text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50')}>{n}</button>
+          ))}
+        </div>
+        <p className="mt-3 text-[12.5px] leading-snug text-slate-500">Cada semana (seg–dom) com a meta batida soma 1; a semana atual só conta quando fecha, e uma semana fechada sem bater a meta zera a sequência.</p>
+        <p className="mt-1.5 text-[12.5px] leading-snug text-slate-600 font-medium">{nx ? 'Próximo marco: ' + nx.name + ' em ' + left + ' sem (' + nx.tag + ').' : 'Nível máximo: Chama Master.'}</p>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Compartilhar resumo ---------- */
+const Share2 = mk(<circle cx="18" cy="5" r="3" />, <circle cx="6" cy="12" r="3" />, <circle cx="18" cy="19" r="3" />, 'M8.6 13.5l6.8 4', 'M15.4 6.5l-6.8 4');
+function buildShare(e) {
+  const L = [(e.workoutName || 'Treino').toUpperCase(), longDate(e.date), ''];
+  (e.items || []).forEach(it => {
+    const sets = it.sets.filter(x => num(x.reps) > 0);
+    if (!sets.length) return;
+    const avg = Math.round(sets.reduce((a, x) => a + num(x.reps), 0) / sets.length);
+    L.push(it.name + ' - ' + sets.length + ' x ' + avg);
+  });
+  (e.cardio || []).forEach(c => L.push(c.mod + ' - ' + c.min + ' min'));
+  return L.join('\n').trim();
+}
+function ShareSheet({ text, onClose, notify, z = 60 }) {
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); notify('Resumo copiado'); }
+    catch (e) { notify('Não foi possível copiar'); }
+  };
+  return (
+    <Sheet title="Compartilhar resumo" onClose={onClose} z={z}>
+      <pre className="whitespace-pre-wrap font-sans text-[14px] leading-relaxed rounded-xl bg-slate-50 border border-line p-3 max-h-60 overflow-y-auto">{text}</pre>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <a href={'https://wa.me/?text=' + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer"
+          className="press h-12 rounded-xl bg-[#1FA855] text-white font-semibold flex items-center justify-center hover:bg-[#188F47]">Abrir no WhatsApp</a>
+        <button type="button" onClick={copy} className="press h-12 rounded-xl border border-slate-300 bg-white font-semibold text-slate-700 hover:bg-slate-50">Copiar texto</button>
+      </div>
+    </Sheet>
+  );
+}
+
+/* ---------- Telas ---------- */
+function Home({ go }) {
+  const [cfgOpen, setCfgOpen] = usePersisted('dt.ui.configAberta', true);
+  const Tile = ({ icon: I, title, sub, to, tint, hero, big }) => (
+    <button type="button" onClick={() => go(to)}
+      className={'press w-full rounded-2xl flex items-center gap-4 px-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ' + (big ? 'py-5 ' : 'py-4 ') +
+        (hero ? 'bg-navy border border-navy text-white shadow-[0_6px_18px_rgba(30,58,138,.25)] hover:bg-[#1a3278]'
+              : 'bg-white border border-line card-e text-slate-900 hover:bg-slate-50')}>
+      <span className={(big ? 'h-12 w-12' : 'h-11 w-11') + ' shrink-0 rounded-xl grid place-items-center ' + (hero ? 'bg-white/15 text-white' : tint)}><I size={22} /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block font-semibold text-[16px]">{title}</span>
+        <span className={'block text-[14px] ' + (hero ? 'text-white/80' : 'text-slate-500')}>{sub}</span>
+      </span>
+      <ChevronRight size={20} className={hero ? 'text-white/80' : 'text-slate-400'} />
+    </button>
+  );
+  return (
+    <div className="anim-screen space-y-7">
+      <section className="space-y-3">
+        <h2 className="px-1 text-[13px] font-medium text-slate-500">Dia a dia</h2>
+        <Tile hero big icon={PlayCircle} title="Treino de Hoje" sub="Registrar a sessão atual" to="hoje" />
+        <Tile big icon={CalendarDays} title="Histórico e Calendário" sub="Sessões anteriores" to="historico" tint="bg-navy/10 text-navy" />
+      </section>
+      <section className="pt-6 border-t border-line/70">
+        <button type="button" onClick={() => setCfgOpen(o => !o)} aria-expanded={cfgOpen}
+          className="press flex items-center gap-1 h-9 px-1 -ml-0.5 rounded-lg text-[13px] font-medium text-slate-500 hover:text-slate-700">
+          Fichas e Exercícios
+          <ChevronDown size={16} className={'transition-transform duration-200 ' + (cfgOpen ? '' : '-rotate-90')} />
+        </button>
+        <div className={'acc ' + (cfgOpen ? 'open' : '')}>
+          <div inert={cfgOpen ? undefined : ''}>
+            <div className="space-y-3 pt-2 pb-0.5">
+              <Tile icon={Plus} title="Meus Treinos" sub="Montar e organizar fichas" to="treinos" tint="bg-slate-100 text-slate-700" />
+              <Tile icon={Dumbbell} title="Meus Exercícios" sub="Biblioteca por grupo muscular" to="exercicios" tint="bg-slate-100 text-slate-700" />
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Placeholder({ icon: I, text, color = 'text-navy', bg = 'bg-navy/10' }) {
+  return (
+    <div className="anim-screen pt-16 flex flex-col items-center text-center">
+      <span className={'h-16 w-16 rounded-2xl grid place-items-center ' + bg + ' ' + color}><I size={30} /></span>
+      <p className="mt-4 text-[17px] font-semibold text-slate-700">{text}</p>
+      <p className="mt-1 text-[14px] text-slate-500">Esta parte chega na próxima etapa.</p>
+    </div>
+  );
+}
+
+function AddExerciseSheet({ onClose, onAdd, defaultCat }) {
+  const CATS = useCats();
+  const [name, setName] = useState('');
+  const [cat, setCat] = useState(defaultCat || CATS[0]);
+  const ref = useRef(null);
+  useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
+  const ok = name.trim().length > 0;
+  const submit = e => { e.preventDefault(); if (ok) { onAdd(name.trim(), cat); onClose(); } };
+  return (
+    <Sheet title="Novo exercício" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block">
+          <span className="text-[14px] font-medium text-slate-600">Nome</span>
+          <input id="novo-ex-nome" ref={ref} value={name} onChange={e => setName(e.target.value)} placeholder="Ex: Crucifixo com Halteres"
+            className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-line bg-bg text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+        </label>
+        <div>
+          <span className="text-[14px] font-medium text-slate-600">Categoria</span>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {CATS.map(c => (
+              <button type="button" key={c} onClick={() => setCat(c)} aria-pressed={cat === c}
+                className={'press h-10 px-3.5 rounded-full border text-[14px] font-medium ' +
+                  (cat === c ? 'bg-navy border-navy text-white' : 'bg-white border-line text-slate-700 hover:bg-slate-50')}>{c}</button>
+            ))}
+          </div>
+        </div>
+        <button type="submit" disabled={!ok}
+          className="press w-full h-12 rounded-xl bg-navy text-white font-semibold disabled:opacity-40">Adicionar</button>
+      </form>
+    </Sheet>
+  );
+}
+
+function NewGroupSheet({ cats, onClose, onAdd }) {
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+  const submit = e => {
+    e.preventDefault();
+    const n = name.trim(); if (!n) return;
+    if (cats.some(c => c.toLowerCase() === n.toLowerCase())) { setErr('Já existe um grupo com esse nome.'); return; }
+    onAdd(n); onClose();
+  };
+  return (
+    <Sheet title="Novo grupo muscular" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block">
+          <span className="text-[14px] font-medium text-slate-600">Nome do grupo</span>
+          <input id="novo-grupo-nome" autoFocus value={name} onChange={e => { setName(e.target.value); setErr(''); }} placeholder="Ex: Ombros"
+            className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-line bg-bg text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+        </label>
+        {err && <p role="alert" className="text-[14px] font-medium text-red-600">{err}</p>}
+        <button type="submit" disabled={!name.trim()} className="press w-full h-12 rounded-xl bg-navy text-white font-semibold disabled:opacity-40">Criar grupo</button>
+      </form>
+    </Sheet>
+  );
+}
+
+function Exercises({ exercises, setExercises, setWorkouts, cats, setCats, notify }) {
+  const CATS = cats;
+  const [open, setOpen] = useState({ Peito: true });
+  const [adding, setAdding] = useState(false);
+  const [addingGroup, setAddingGroup] = useState(false);
+  const [renCat, setRenCat] = useState(null);
+  const [renEx, setRenEx] = useState(null);
+  const [delCat, setDelCat] = useState(null);
+  const grouped = useMemo(() => {
+    const g = Object.fromEntries(CATS.map(c => [c, []]));
+    exercises.forEach(e => (g[e.cat] || (g[e.cat] = [])).push(e));
+    CATS.forEach(c => g[c].sort(byName));
+    return g;
+  }, [exercises, CATS]);
+  const add = (name, cat) => {
+    setExercises(xs => [...xs, { id: uid(), name, cat }]);
+    setOpen(o => ({ ...o, [cat]: true }));
+  };
+  const remove = ex => {
+    setExercises(xs => xs.filter(x => x.id !== ex.id));
+    notify(`"${ex.name}" excluído`, () => setExercises(xs => xs.some(x => x.id === ex.id) ? xs : [...xs, ex]));
+  };
+  const renameCat = (old, nm) => {
+    if (nm !== old && CATS.some(c => c !== old && c.toLowerCase() === nm.toLowerCase())) { notify('Já existe um grupo com esse nome'); return; }
+    setCats(cs => (cs.includes(old) ? cs : [...cs, old]).map(c => c === old ? nm : c));
+    setExercises(xs => xs.map(x => x.cat === old ? { ...x, cat: nm } : x));
+    setOpen(o => { const n = { ...o, [nm]: !!o[old] }; if (nm !== old) delete n[old]; return n; });
+    setRenCat(null);
+  };
+  const deleteCat = cat => {
+    const ids = new Set(exercises.filter(e => e.cat === cat).map(e => e.id));
+    setCats(cs => cs.filter(c => c !== cat));
+    setExercises(xs => xs.filter(x => x.cat !== cat));
+    if (ids.size) setWorkouts(ws => ws.map(w => ({ ...w, items: w.items.filter(i => !ids.has(i)) })));
+    setDelCat(null);
+    notify('Grupo "' + cat + '" excluído');
+  };
+  const renameEx = (id, nm) => { setExercises(xs => xs.map(x => x.id === id ? { ...x, name: nm } : x)); setRenEx(null); };
+  const dn = delCat ? (grouped[delCat] || []).length : 0;
+  return (
+    <div className="anim-screen">
+      <div className="mb-3 grid grid-cols-2 gap-2">
+        <button onClick={() => setAdding(true)} className="press h-11 px-3 rounded-xl bg-navy text-white font-semibold flex items-center justify-center gap-1.5 hover:bg-[#1a3278]">
+          <Plus size={18} /> Novo exercício
+        </button>
+        <button onClick={() => setAddingGroup(true)} className="press h-11 px-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50">
+          <Plus size={18} /> Novo grupo
+        </button>
+      </div>
+      <p className="px-1 mb-2.5 text-[13px] text-slate-500">{exercises.length} {exercises.length === 1 ? 'exercício' : 'exercícios'} em {CATS.length} {CATS.length === 1 ? 'grupo' : 'grupos'}</p>
+      <div className="space-y-2.5">
+        {CATS.map(c => (
+          <CatAccordion key={c} cat={c} count={grouped[c].length} open={!!open[c]} onToggle={() => setOpen(o => ({ ...o, [c]: !o[c] }))}
+            onRename={() => setRenCat(c)} onDelete={() => setDelCat(c)} renaming={renCat === c}
+            onRenameSave={nm => renameCat(c, nm)} onRenameCancel={() => setRenCat(null)}>
+            <ul className="border-t border-line">
+              {grouped[c].length === 0 && <li className="px-4 py-3.5 text-[14px] text-slate-500">Nenhum exercício neste grupo. Toque em “Novo exercício”.</li>}
+              {grouped[c].map(ex => (
+                <li key={ex.id} className="anim-fade flex items-center gap-1 pl-4 pr-1.5 min-h-[52px] border-b border-line last:border-b-0">
+                  {renEx === ex.id ? (
+                    <InlineRename value={ex.name} label={'Novo nome de ' + ex.name} onSave={nm => renameEx(ex.id, nm)} onCancel={() => setRenEx(null)} className="py-1" />
+                  ) : (<>
+                    <span className="flex-1 min-w-0 text-[15px]">{ex.name}</span>
+                    <IconBtn label={'Renomear ' + ex.name} onClick={() => setRenEx(ex.id)} className="text-slate-500"><Pencil size={17} /></IconBtn>
+                    <IconBtn label={'Excluir ' + ex.name} onClick={() => remove(ex)} className="text-red-500 hover:bg-red-50"><Trash2 size={18} /></IconBtn>
+                  </>)}
+                </li>
+              ))}
+            </ul>
+          </CatAccordion>
+        ))}
+      </div>
+      {adding && <AddExerciseSheet onClose={() => setAdding(false)} onAdd={add} />}
+      {addingGroup && <NewGroupSheet cats={CATS} onClose={() => setAddingGroup(false)} onAdd={n => { setCats(cs => [...CATS, n].filter((c, i, a) => a.indexOf(c) === i)); setOpen(o => ({ ...o, [n]: true })); }} />}
+      {delCat && <Confirm text="Você tem certeza?" yesLabel="Excluir tudo"
+        sub={'O grupo "' + delCat + '" será apagado' + (dn ? ' junto com ' + (dn === 1 ? 'o 1 exercício' : 'os ' + dn + ' exercícios') + ' dentro dele (eles também saem das fichas de treino)' : '') + '. Treinos já salvos no histórico não mudam.'}
+        onNo={() => setDelCat(null)} onYes={() => deleteCat(delCat)} />}
+    </div>
+  );
+}
+
+function NewWorkoutSheet({ onClose, onCreate }) {
+  const [name, setName] = useState('');
+  const ref = useRef(null);
+  useEffect(() => { setTimeout(() => ref.current && ref.current.focus(), 250); }, []);
+  const submit = e => { e.preventDefault(); if (name.trim()) { onCreate(name.trim()); onClose(); } };
+  return (
+    <Sheet title="Novo treino" onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <label className="block">
+          <span className="text-[14px] font-medium text-slate-600">Nome do treino</span>
+          <input id="novo-treino-nome" ref={ref} value={name} onChange={e => setName(e.target.value)} placeholder="Ex: 1 - Upper"
+            className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-line bg-bg text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+        </label>
+        <button type="submit" disabled={!name.trim()} className="press w-full h-12 rounded-xl bg-navy text-white font-semibold disabled:opacity-40">Criar treino</button>
+      </form>
+    </Sheet>
+  );
+}
+
+function Workouts({ workouts, setWorkouts, exercises, go }) {
+  const [creating, setCreating] = useState(false);
+  const sorted = useMemo(() => [...workouts].sort(byName), [workouts]);
+  const exIds = useMemo(() => new Set(exercises.map(e => e.id)), [exercises]);
+  const create = name => {
+    const w = { id: uid(), name, items: [] };
+    setWorkouts(ws => [...ws, w]);
+    go('treino:' + w.id);
+  };
+  return (
+    <div className="anim-screen">
+      <button onClick={() => setCreating(true)}
+        className="press w-full h-14 rounded-2xl border-2 border-dashed border-navy/30 text-navy font-semibold flex items-center justify-center gap-2 hover:bg-navy/5">
+        <Plus size={20} /> Criar novo treino
+      </button>
+      <div className="mt-4 space-y-2.5">
+        {sorted.length === 0 && <p className="text-center text-[14px] text-slate-500 pt-6 px-4">Nenhum treino criado ainda. Crie sua primeira ficha (ex: “Upper 1”) e adicione os exercícios dela.</p>}
+        {sorted.map(w => {
+          const n = w.items.filter(i => exIds.has(i)).length;
+          return (
+            <button key={w.id} onClick={() => go('treino:' + w.id)}
+              className="anim-fade press w-full bg-white border border-line rounded-2xl flex items-center gap-3.5 px-4 py-3.5 text-left hover:shadow-[0_2px_10px_rgba(15,23,42,.06)]">
+              <span className="h-11 w-11 rounded-xl bg-navy/10 text-navy grid place-items-center"><ClipboardList size={20} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-[16px] truncate">{w.name}</span>
+                <span className="block text-[14px] text-slate-500">{n} {n === 1 ? 'exercício' : 'exercícios'}</span>
+              </span>
+              <ChevronRight size={20} className="text-slate-300" />
+            </button>
+          );
+        })}
+      </div>
+      {creating && <NewWorkoutSheet onClose={() => setCreating(false)} onCreate={create} />}
+    </div>
+  );
+}
+
+const CatsApi = React.createContext(null);
+const normQ = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+function PickExerciseSheet({ exercises, already, onPick, onClose, onRename, onCreateEx }) {
+  const CATS = useCats();
+  const addCat = useContext(CatsApi);
+  const [ren, setRen] = useState(null);
+  const [open, setOpen] = useState({});
+  const [dup, setDup] = useState(null);
+  const [q, setQ] = useState('');
+  const [form, setForm] = useState(null); // { name, cat, newCat, isNew }
+  const dupTimer = useRef(null);
+  useEffect(() => () => clearTimeout(dupTimer.current), []);
+  const click = ex => {
+    if (already.has(ex.id)) {
+      setDup(ex.id); clearTimeout(dupTimer.current);
+      dupTimer.current = setTimeout(() => setDup(null), 1600);
+      return;
+    }
+    onPick(ex.id, ex);
+  };
+  const grouped = useMemo(() => {
+    const g = Object.fromEntries(CATS.map(c => [c, []]));
+    exercises.forEach(e => g[e.cat] && g[e.cat].push(e));
+    CATS.forEach(c => g[c].sort(byName));
+    return g;
+  }, [exercises, CATS]);
+  const nq = normQ(q);
+  const matches = useMemo(() => nq ? exercises.filter(e => normQ(e.name).includes(nq)).sort(byName) : [], [exercises, nq]);
+  const startCreate = name => setForm({ name: name || '', cat: CATS[0] || '', newCat: '', isNew: CATS.length === 0 });
+  const formGroup = form ? (form.isNew ? form.newCat.trim() : form.cat) : '';
+  const canCreate = form && form.name.trim() && formGroup;
+  const create = e => {
+    e.preventDefault();
+    if (!canCreate) return;
+    const existing = CATS.find(c => c.toLowerCase() === formGroup.toLowerCase());
+    const cat = existing || formGroup;
+    if (!existing && addCat) addCat(cat);
+    const ex = { id: uid(), name: form.name.trim(), cat };
+    onCreateEx(ex);
+    onPick(ex.id, ex);
+    onClose();
+  };
+
+  const row = ex => {
+    const has = already.has(ex.id);
+    return (
+      <li key={ex.id} className="flex items-center gap-1">
+        {ren && ren.id === ex.id ? (
+          <InlineRename value={ex.name} label={'Novo nome de ' + ex.name} onCancel={() => setRen(null)}
+            onSave={v => { onRename(ex.id, v); setRen(null); }} />
+        ) : (<>
+          <button onClick={() => click(ex)} aria-live="polite"
+            className={'press flex-1 min-w-0 flex items-center gap-3 px-3 h-11 rounded-xl text-left ' + (has ? (dup === ex.id ? 'bg-amber-50' : 'bg-mint/[.07]') : 'bg-slate-50 hover:bg-slate-100')}>
+            <span className="flex-1 text-[15px] truncate">{ex.name}</span>
+            {nq && <span className="text-[12px] text-slate-400 truncate max-w-[90px]">{ex.cat}</span>}
+            {has ? (dup === ex.id
+                  ? <span className="flex items-center gap-1 text-[13px] text-amber-700 font-semibold anim-fade"><Info size={16} strokeWidth={2.5} /> Já está na lista</span>
+                  : <span className="flex items-center gap-1 text-[13px] text-mint font-semibold"><Check size={16} strokeWidth={2.5} /> no treino</span>)
+                 : <span className="h-7 w-7 grid place-items-center rounded-full bg-navy text-white"><Plus size={16} strokeWidth={2.5} /></span>}
+          </button>
+          {onRename && <IconBtn label={'Renomear ' + ex.name} onClick={() => setRen({ id: ex.id })} className="!h-11 !w-11 text-slate-500"><Pencil size={17} /></IconBtn>}
+        </>)}
+      </li>
+    );
+  };
+
+  if (form) return (
+    <Sheet title="Criar novo exercício" onClose={onClose}>
+      <form onSubmit={create} className="space-y-4">
+        <label className="block">
+          <span className="text-[14px] font-medium text-slate-600">Nome do exercício</span>
+          <input id="criar-ex-nome" autoFocus value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} placeholder="Ex: Crucifixo com Halteres"
+            className="mt-1.5 w-full h-12 px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+        </label>
+        <div>
+          <span className="text-[14px] font-medium text-slate-600">Grupo muscular</span>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {CATS.map(c => (
+              <button type="button" key={c} onClick={() => setForm(f => ({ ...f, cat: c, isNew: false }))} aria-pressed={!form.isNew && form.cat === c}
+                className={'press h-10 px-3.5 rounded-full border text-[14px] font-medium ' + (!form.isNew && form.cat === c ? 'bg-navy border-navy text-white' : 'bg-white border-line text-slate-700 hover:bg-slate-50')}>{c}</button>
+            ))}
+            <button type="button" onClick={() => setForm(f => ({ ...f, isNew: true }))} aria-pressed={form.isNew}
+              className={'press h-10 px-3.5 rounded-full border border-dashed text-[14px] font-medium flex items-center gap-1 ' + (form.isNew ? 'bg-navy border-navy text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50')}>
+              <Plus size={15} strokeWidth={2.5} /> Novo grupo
+            </button>
+          </div>
+          {form.isNew && (
+            <input id="criar-ex-grupo" aria-label="Nome do novo grupo" autoFocus={!!form.name.trim()} value={form.newCat} onChange={e => setForm(f => ({ ...f, newCat: e.target.value }))} placeholder="Nome do novo grupo (ex: Ombros)"
+              className="mt-2.5 w-full h-12 px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+          )}
+        </div>
+        <button type="submit" disabled={!canCreate} className="press w-full h-12 rounded-xl bg-navy text-white font-semibold disabled:opacity-40 hover:bg-[#1a3278]">Criar e adicionar</button>
+        <button type="button" onClick={() => setForm(null)} className="press w-full h-11 rounded-xl text-slate-600 font-medium hover:bg-slate-100">Voltar à lista</button>
+      </form>
+    </Sheet>
+  );
+
+  return (
+    <Sheet title="Adicionar exercício" onClose={onClose}>
+      <button type="button" onClick={() => startCreate(q.trim())}
+        className="press w-full h-12 rounded-xl border-2 border-dashed border-navy/30 text-navy font-semibold flex items-center justify-center gap-2 hover:bg-navy/5">
+        <Plus size={19} strokeWidth={2.6} /> Criar novo exercício
+      </button>
+      {exercises.length > 0 && (
+        <input id="busca-exercicio" type="search" aria-label="Buscar exercício" value={q} onChange={e => setQ(e.target.value)} placeholder="Buscar exercício…"
+          className="mt-3 w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-[16px] outline-none focus:border-navy focus:bg-white transition-colors" />
+      )}
+      {nq ? (
+        <div className="mt-2">
+          {matches.length === 0 ? (
+            <div className="py-6 text-center">
+              <p className="text-[15px] text-slate-600">Nenhum exercício encontrado para “{q.trim()}”.</p>
+              <button type="button" onClick={() => startCreate(q.trim())} className="press mt-3 h-11 px-5 rounded-xl bg-navy text-white font-semibold hover:bg-[#1a3278]">
+                + Criar “{q.trim()}”
+              </button>
+            </div>
+          ) : <ul className="space-y-0.5">{matches.map(row)}</ul>}
+        </div>
+      ) : (
+        <div className="mt-2">
+          {CATS.length === 0 && exercises.length === 0 && <p className="py-5 text-center text-[14px] text-slate-500">Sua biblioteca está vazia. Crie o primeiro exercício acima.</p>}
+          {CATS.map((c, ci) => {
+            const isOpen = !!open[c];
+            return (
+              <div key={c} className={ci ? 'border-t border-slate-100' : ''}>
+                <button type="button" onClick={() => setOpen(o => ({ ...o, [c]: !o[c] }))} aria-expanded={isOpen}
+                  className="press w-full flex items-center gap-3 h-[52px] px-1 text-left rounded-lg">
+                  <span className={'flex-1 text-[16px] font-semibold ' + (isOpen ? 'text-navy' : 'text-slate-800')}>{c}</span>
+                  <span className="text-[13px] text-slate-400 tabular-nums">{grouped[c].length}</span>
+                  <ChevronDown size={18} className={'text-slate-400 transition-transform duration-200 ' + (isOpen ? 'rotate-180' : '')} />
+                </button>
+                <div className={'acc ' + (isOpen ? 'open' : '')}>
+                  <div inert={isOpen ? undefined : ''}>
+                    <ul className="pb-2 space-y-0.5">
+                      {grouped[c].length === 0 && <li className="px-3 py-2 text-[14px] text-slate-500">Nenhum exercício neste grupo.</li>}
+                      {grouped[c].map(row)}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+function WorkoutDetail({ id, workouts, setWorkouts, exercises, setExercises, back, notify }) {
+  const w = workouts.find(x => x.id === id);
+  const [picking, setPicking] = useState(false);
+  const [newEx, setNewEx] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(w ? w.name : '');
+  const [flash, setFlash] = useState(null);
+  const exMap = useMemo(() => Object.fromEntries(exercises.map(e => [e.id, e])), [exercises]);
+  if (!w) return <Placeholder icon={ClipboardList} text="Treino não encontrado" />;
+
+  const update = fn => setWorkouts(ws => ws.map(x => x.id === id ? fn(x) : x));
+  const items = w.items.filter(i => exMap[i]);
+  const move = (idx, dir) => {
+    const j = idx + dir; if (j < 0 || j >= items.length) return;
+    const next = [...items]; [next[idx], next[j]] = [next[j], next[idx]];
+    update(x => ({ ...x, items: next }));
+    setFlash(next[j] + ':' + Date.now());
+  };
+  const removeAt = idx => {
+    const exId = items[idx];
+    const prev = w.items;
+    update(x => ({ ...x, items: items.filter((_, k) => k !== idx) }));
+    notify(`"${exMap[exId].name}" removido do treino`, () => update(x => ({ ...x, items: prev })));
+  };
+  const pick = exId => { if (items.includes(exId)) return; update(x => ({ ...x, items: [...items, exId] })); };
+  const saveName = () => { const n = draft.trim(); if (n) update(x => ({ ...x, name: n })); setEditing(false); };
+
+  return (
+    <div className="anim-screen">
+      <Card className="px-4 py-3.5 flex items-center gap-2">
+        {editing ? (
+          <form className="flex-1 flex gap-2" onSubmit={e => { e.preventDefault(); saveName(); }}>
+            <input id="treino-nome" autoFocus value={draft} onChange={e => setDraft(e.target.value)} onBlur={saveName}
+              className="flex-1 h-11 px-3 rounded-lg border border-navy text-[16px] outline-none" />
+          </form>
+        ) : (
+          <>
+            <div className="flex-1 min-w-0">
+              <p className="text-[13px] text-slate-500">Treino</p>
+              <p className="text-[20px] font-bold leading-tight truncate">{w.name}</p>
+            </div>
+            <IconBtn label="Renomear treino" onClick={() => { setDraft(w.name); setEditing(true); }}><Pencil size={18} /></IconBtn>
+          </>
+        )}
+      </Card>
+
+      <div className="mt-4 flex items-center justify-between px-1">
+        <p className="text-[13px] font-medium text-slate-500">Exercícios · {items.length}</p>
+      </div>
+
+      <Card className="mt-2 overflow-hidden">
+        {items.length === 0 && (
+          <div className="px-4 py-8 text-center text-[14px] text-slate-400">Nenhum exercício ainda. Toque em “Adicionar exercício”.</div>
+        )}
+        <ol>
+          {items.map((exId, idx) => {
+            const ex = exMap[exId];
+            const lit = flash && flash.startsWith(exId + ':');
+            return (
+              <li key={exId + idx} className={'flex items-center gap-1 pl-3 pr-1 min-h-[60px] border-b border-line last:border-b-0 transition-colors duration-500 ' + (lit ? 'bg-navy/[.06]' : 'bg-white')}>
+                <span className="w-7 text-center text-[14px] font-semibold text-slate-400 tabular-nums">{idx + 1}</span>
+                <span className="flex-1 min-w-0 pl-1">
+                  <span className="block text-[15px] font-medium truncate">{ex.name}</span>
+                  <span className="block text-[13px] text-slate-500">{ex.cat}</span>
+                </span>
+                <button aria-label="Mover para cima" disabled={idx === 0} onClick={() => move(idx, -1)}
+                  className="press h-11 w-10 grid place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-25"><ArrowUp size={18} /></button>
+                <button aria-label="Mover para baixo" disabled={idx === items.length - 1} onClick={() => move(idx, 1)}
+                  className="press h-11 w-10 grid place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-25"><ArrowDown size={18} /></button>
+                <button aria-label={'Remover ' + ex.name} onClick={() => removeAt(idx)}
+                  className="press h-11 w-10 grid place-items-center rounded-lg text-red-500 hover:bg-red-50"><X size={18} /></button>
+              </li>
+            );
+          })}
+        </ol>
+      </Card>
+
+      <button onClick={() => setPicking(true)}
+        className="press mt-3 w-full h-12 rounded-xl bg-navy text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#1a3278]">
+        <Plus size={19} /> Adicionar exercício
+      </button>
+
+      <button onClick={() => setConfirm(true)}
+        className="press mt-8 w-full h-11 rounded-xl text-red-600 font-medium flex items-center justify-center gap-2 hover:bg-red-50">
+        <Trash2 size={17} /> Excluir treino
+      </button>
+
+      {picking && <PickExerciseSheet onCreateEx={ex => setExercises(xs => [...xs, ex])} exercises={exercises} already={new Set(items)} onPick={pick} onRename={(id, nm) => setExercises(xs => xs.map(x => x.id === id ? { ...x, name: nm } : x))}
+        onClose={() => setPicking(false)} />}
+      {newEx && <AddExerciseSheet onClose={() => { setNewEx(false); setPicking(true); }}
+        onAdd={(name, cat) => setExercises(xs => [...xs, { id: uid(), name, cat }])} />}
+      {confirm && <Confirm text="Confirmar excluir?" sub={`O treino "${w.name}" será apagado.`}
+        onNo={() => setConfirm(false)}
+        onYes={() => { setConfirm(false); back(); setWorkouts(ws => ws.filter(x => x.id !== id)); }} />}
+    </div>
+  );
+}
+
+/* ---------- Treino de Hoje ---------- */
+const DRAFT_KEY = 'dt.rascunho.v1', HIST_KEY = 'dt.historico.v1', LAST_KEY = 'dt.ultimos.v1';
+const pad = n => String(n).padStart(2, '0');
+const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const num = v => { const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) ? n : 0; };
+const fmt = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const kgStr = n => String(n).replace('.', ',');
+const shortDate = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return d + '/' + m; };
+const emptySet = () => ({ reps: '', kg: '' });
+const isValid = s => num(s.reps) > 0;
+const setTon = s => num(s.reps) * num(s.kg);
+const hasData = it => it.sets.some(s => s.reps !== '' || s.kg !== '');
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const sameList = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+const uniqueName = (base, workouts) => {
+  const names = new Set(workouts.map(w => w.name.trim().toLowerCase()));
+  const n = base.trim() || 'Novo treino';
+  if (!names.has(n.toLowerCase())) return n;
+  let i = 2; while (names.has((n + ' (' + i + ')').toLowerCase())) i++;
+  return n + ' (' + i + ')';
+};
+
+function useDraft() {
+  const [d, setD] = useState(() => store.get(DRAFT_KEY, null));
+  const [saved, setSaved] = useState(true);
+  const first = useRef(true);
+  const cur = useRef(d); cur.current = d;
+  const write = v => { if (storeFrozen) return; if (v) store.set(DRAFT_KEY, v); else store.remove(DRAFT_KEY); };
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    setSaved(false);
+    const t = setTimeout(() => { write(d); setSaved(true); }, 300);
+    return () => clearTimeout(t);
+  }, [d]);
+  useEffect(() => {
+    const flush = () => write(cur.current);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    return () => { window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', flush); flush(); };
+  }, []);
+  return [d, setD, saved];
+}
+
+function Stepper({ value, onChange }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[13px] font-semibold text-slate-600">Séries</span>
+      <div className="flex items-center rounded-xl border border-slate-300 bg-white">
+        <button type="button" aria-label="Menos uma série" onClick={() => onChange(value - 1)} disabled={value <= 1}
+          className="press h-10 w-10 grid place-items-center text-bright disabled:text-slate-300"><Minus size={18} strokeWidth={2.6} /></button>
+        <span className="w-6 text-center font-bold tabular-nums text-[16px]" aria-live="polite">{value}</span>
+        <button type="button" aria-label="Mais uma série" onClick={() => onChange(value + 1)} disabled={value >= 12}
+          className="press h-10 w-10 grid place-items-center text-bright disabled:text-slate-300"><Plus size={18} strokeWidth={2.6} /></button>
+      </div>
+    </div>
+  );
+}
+
+/* Pílula X/Y: enche em azul conforme as séries válidas; verde com check ao completar */
+function Progress({ done, total }) {
+  const pct = total ? Math.round(done / total * 100) : 0;
+  if (total > 0 && done === total) {
+    return (
+      <span className="anim-pop inline-flex items-center gap-1 h-7 px-2.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[13px] font-bold tabular-nums"
+        aria-label={`${done} de ${total} séries — completo`}>
+        <Check size={14} strokeWidth={3} />{done}/{total}
+      </span>
+    );
+  }
+  return (
+    <span className="relative inline-flex h-7 min-w-[54px] rounded-full overflow-hidden bg-white border border-[#BFDBFE] text-[13px] font-bold tabular-nums"
+      aria-label={`${done} de ${total} séries preenchidas`}>
+      <span className="w-full grid place-items-center px-2.5 text-navy">{done}/{total}</span>
+      <span aria-hidden="true" className="absolute inset-0 grid place-items-center px-2.5 bg-bright text-white transition-[clip-path] duration-300 ease-out"
+        style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}>{done}/{total}</span>
+    </span>
+  );
+}
+
+function ExerciseLog({ item, idx, total, last, open, flash, onToggle, onCount, onField, onUseLast, onMove, onRemove }) {
+  const lastSets = last ? last.sets : [];
+  const count = item.sets.length;
+  const valid = item.sets.filter(isValid).length;
+  const full = count > 0 && valid === count;
+  const exTon = item.sets.reduce((a, s) => a + setTon(s), 0);
+  const edge = full ? 'border-l-[#059669]' : open ? 'border-l-[#2563EB]' : 'border-l-[#BFDBFE]';
+  const inp = 'h-11 w-full rounded-lg bg-white border border-slate-300 text-center text-[16px] font-semibold text-slate-900 outline-none placeholder:text-slate-300 placeholder:font-normal focus:border-bright focus:ring-2 focus:ring-bright/25 transition-colors';
+  const cols = 'grid grid-cols-[34px_minmax(0,1fr)_minmax(0,1fr)_58px] gap-2';
+  const mini = 'press h-10 w-10 grid place-items-center rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-25';
+  return (
+    <div data-ex={item.exId}
+      className={'anim-fade scroll-mt-20 overflow-hidden rounded-2xl bg-white border border-slate-200 border-l-4 transition-[border-color,box-shadow] duration-300 ' + edge + (flash ? ' ring-2 ring-bright/40' : '')}>
+      <button type="button" onClick={onToggle} aria-expanded={open}
+        className="press w-full flex items-center gap-3 pl-4 pr-3 py-3 text-left bg-soft hover:bg-[#E3EEFE]">
+        <span className="flex-1 min-w-0">
+          <span className="block font-semibold text-[16px] leading-snug truncate">{item.name}</span>
+          <span className="block text-[13px] text-slate-600 truncate">{item.cat}</span>
+        </span>
+        <Progress done={valid} total={count} />
+        <ChevronDown size={20} className={'shrink-0 text-slate-500 transition-transform duration-200 ' + (open ? 'rotate-180' : '')} />
+      </button>
+
+      <div className={'acc ' + (open ? 'open' : '')}>
+        <div inert={open ? undefined : ''}>
+          <div className="px-3 pt-3 pb-2">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <Stepper value={count} onChange={n => onCount(item.exId, n)} />
+              <span className="text-[13px] font-semibold text-navy tabular-nums">{exTon > 0 ? fmt(exTon) + ' kg' : ''}</span>
+            </div>
+
+            <div className={cols + ' px-1 mt-3 pb-1 text-[12px] font-semibold text-slate-500'}>
+              <span>Série</span><span className="text-center">Reps</span><span className="text-center">Peso (kg)</span><span className="text-right">Ton.</span>
+            </div>
+            {item.sets.map((s, si) => {
+              const t = setTon(s), ls = lastSets[si];
+              return (
+                <div key={si} className={cols + ' items-center px-1 py-1'}>
+                  <span className="text-[14px] font-bold text-slate-500">{si + 1}ª</span>
+                  <input id={`hoje-${item.exId}-${si}-reps`} aria-label={`Repetições da ${si + 1}ª série`} inputMode="numeric" enterKeyHint="next"
+                    value={s.reps} placeholder={ls ? String(ls.reps) : '0'} onFocus={e => e.target.select()}
+                    onChange={e => onField(item.exId, si, 'reps', e.target.value.replace(/[^\d]/g, ''))} className={inp} />
+                  <input id={`hoje-${item.exId}-${si}-kg`} aria-label={`Peso da ${si + 1}ª série em kg`} inputMode="decimal" enterKeyHint="next"
+                    value={s.kg} placeholder={ls ? kgStr(ls.kg) : '0'} onFocus={e => e.target.select()}
+                    onChange={e => onField(item.exId, si, 'kg', e.target.value.replace(/[^\d.,]/g, ''))} className={inp} />
+                  <span className={'text-right text-[14px] tabular-nums ' + (t > 0 ? 'font-bold text-navy' : 'text-slate-300')}>{t > 0 ? fmt(t) : '—'}</span>
+                </div>
+              );
+            })}
+
+            <div className="mt-2 pt-2 border-t border-slate-100 flex items-center justify-between gap-1">
+              {last ? (
+                <button type="button" onClick={() => onUseLast([item.exId])}
+                  className="press h-10 px-2 -ml-1 rounded-lg flex items-center gap-1.5 text-[14px] font-semibold text-bright hover:bg-soft">
+                  <History size={17} /> Usar último treino
+                </button>
+              ) : <span className="px-1 text-[13px] text-slate-500">Sem histórico</span>}
+              <div className="flex items-center">
+                <button type="button" aria-label={'Subir ' + item.name} disabled={idx === 0} onClick={() => onMove(item.exId, -1)} className={mini}><ArrowUp size={18} /></button>
+                <button type="button" aria-label={'Descer ' + item.name} disabled={idx === total - 1} onClick={() => onMove(item.exId, 1)} className={mini}><ArrowDown size={18} /></button>
+                <button type="button" aria-label={'Remover ' + item.name + ' de hoje'} onClick={() => onRemove(item.exId)}
+                  className="press h-10 w-10 grid place-items-center rounded-lg text-red-500 hover:bg-red-50"><X size={18} /></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardioSheet({ exercises, onClose, onAdd, initial }) {
+  const options = useMemo(() => { const o = exercises.filter(e => e.cat === 'Cardio').sort(byName).map(e => e.name); return o.length ? o : ['Esteira', 'Bicicleta', 'Elíptico', 'Corrida']; }, [exercises]);
+  const inOpts = initial && options.includes(initial.mod);
+  const [mod, setMod] = useState(inOpts ? initial.mod : (options[0] || ''));
+  const [custom, setCustom] = useState(initial && !inOpts ? initial.mod : '');
+  const [min, setMin] = useState(initial ? String(initial.min) : '');
+  const name = (custom.trim() || mod).trim();
+  const ok = name && num(min) > 0;
+  const submit = e => { e.preventDefault(); if (ok) { onAdd({ id: initial ? initial.id : uid(), mod: name, min: String(num(min)) }); onClose(); } };
+  const field = 'w-full h-12 px-3.5 rounded-xl border border-slate-300 bg-white text-[16px] outline-none focus:border-bright focus:ring-2 focus:ring-bright/25 transition-colors';
+  return (
+    <Sheet title={initial ? 'Editar cardio' : 'Adicionar cardio'} onClose={onClose}>
+      <form onSubmit={submit} className="space-y-4">
+        <div>
+          <span className="text-[14px] font-medium text-slate-600">Modalidade</span>
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {options.map(o => (
+              <button type="button" key={o} onClick={() => { setMod(o); setCustom(''); }} aria-pressed={!custom && mod === o}
+                className={'press h-10 px-3.5 rounded-full border text-[14px] font-medium ' + (!custom && mod === o ? 'bg-bright border-bright text-white' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50')}>{o}</button>
+            ))}
+          </div>
+          <input id="cardio-outra" value={custom} onChange={e => setCustom(e.target.value)} placeholder="Ou digite outra (ex: Bicicleta)" className={'mt-2.5 ' + field} />
+        </div>
+        <div>
+          <span className="text-[14px] font-medium text-slate-600">Tempo (minutos)</span>
+          <div className="mt-1.5 flex gap-2">
+            <input id="cardio-min" inputMode="numeric" value={min} onChange={e => setMin(e.target.value.replace(/[^\d]/g, ''))} placeholder="0" className={'flex-1 min-w-0 font-semibold ' + field} />
+            {[10, 20, 30].map(m => (
+              <button type="button" key={m} onClick={() => setMin(String(m))}
+                className={'press h-12 w-14 rounded-xl border text-[14px] font-semibold ' + (min === String(m) ? 'bg-bright border-bright text-white' : 'border-slate-300 text-slate-700 hover:bg-slate-50')}>{m}</button>
+            ))}
+          </div>
+        </div>
+        <button type="submit" disabled={!ok} className="press w-full h-12 rounded-xl bg-bright text-white font-semibold disabled:opacity-40">{initial ? 'Salvar' : 'Adicionar'}</button>
+      </form>
+    </Sheet>
+  );
+}
+
+function Summary({ s, onDone, notify }) {
+  useScrollLock();
+  const [sharing, setSharing] = useState(false);
+  const sync = s.sync;
+  const [choice, setChoice] = useState(null);
+  const [name, setName] = useState(sync ? sync.defaultName : '');
+  const opts = !sync ? [] : sync.mode === 'changed' ? [
+    { k: 'update', t: 'Atualizar ficha ' + sync.fichaName, d: 'A lista e a ordem da ficha passam a ser as de hoje.' },
+    { k: 'new', t: 'Criar nova ficha com este treino', d: 'A ficha ' + sync.fichaName + ' continua como está.' },
+    { k: 'keep', t: 'Manter ficha como antes', d: 'As mudanças valem só para o treino de hoje.' }
+  ] : [
+    { k: 'new', t: 'Criar nova ficha com este treino', d: 'Salva a lista de hoje como uma ficha nova.' },
+    { k: 'keep', t: 'Concluir sem alterar fichas', d: 'Nenhuma ficha será criada ou alterada.' }
+  ];
+  const blocked = (!!sync && !choice) || (choice === 'new' && !name.trim());
+  return portal(
+    <div className="fixed inset-0 z-[65] bg-bg overflow-y-auto anim-fade">
+      <div className="mx-auto max-w-[480px] min-h-full px-5 pt-[calc(28px+env(safe-area-inset-top))] flex flex-col">
+        <div className="anim-pop text-center">
+          <span className="inline-grid place-items-center h-16 w-16 rounded-full bg-mint text-white"><Check size={32} strokeWidth={3} /></span>
+          <h2 className="mt-3 text-[26px] font-bold tracking-tight">Treino finalizado</h2>
+          <p className="text-[15px] text-slate-600">{s.workoutName} · {cap(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))}</p>
+        </div>
+
+        <div className="mt-6 rounded-2xl bg-navy text-white px-5 py-5 anim-screen">
+          <p className="text-[14px] text-white/80">Tonelagem total</p>
+          <p className="text-[40px] font-bold leading-tight tabular-nums">{fmt(s.tonnage)} <span className="text-[20px] font-semibold text-white/80">kg</span></p>
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-3 anim-screen">
+          <Card className="px-4 py-3.5 border-slate-200">
+            <p className="text-[13px] text-slate-600">Séries válidas</p>
+            <p className="text-[26px] font-bold tabular-nums text-navy">{s.sets}</p>
+          </Card>
+          <Card className="px-4 py-3.5 border-slate-200">
+            <p className="text-[13px] text-slate-600">Cardio</p>
+            <p className="text-[26px] font-bold tabular-nums text-navy">{fmt(s.cardioMin)} <span className="text-[15px] font-semibold text-slate-500">min</span></p>
+          </Card>
+        </div>
+
+        <button type="button" onClick={() => setSharing(true)} className="press mt-3 mx-auto flex items-center gap-1.5 h-10 px-3 rounded-xl text-[14px] font-medium text-slate-600 hover:bg-white hover:text-bright">
+          <Share2 size={16} /> Compartilhar
+        </button>
+        {sharing && <ShareSheet z={68} notify={notify} onClose={() => setSharing(false)}
+          text={buildShare(s)} />}
+
+        {s.prs.length > 0 && (
+          <div className="mt-5 anim-pop">
+            <div className="rounded-2xl p-[1.5px] bg-gradient-to-br from-[#F7D774] via-[#D4A017] to-[#F7D774]">
+              <div className="rounded-[15px] bg-[#FFFBEB] px-4 py-4">
+                <div className="flex items-center gap-3">
+                  <span className="h-12 w-12 rounded-full grid place-items-center bg-gradient-to-br from-[#F7D774] to-[#C99A0E] text-white shadow-[0_4px_12px_rgba(201,154,14,.35)]"><Trophy size={24} strokeWidth={2.2} /></span>
+                  <div>
+                    <p className="text-[17px] font-bold text-[#7A5600]">Recorde Pessoal!</p>
+                    <p className="text-[13px] text-[#9A7410]">{s.prs.length === 1 ? 'Novo maior peso em 1 exercício' : `Novo maior peso em ${s.prs.length} exercícios`}</p>
+                  </div>
+                </div>
+                <ul className="mt-3 space-y-1.5">
+                  {s.prs.map(p => (
+                    <li key={p.exId} className="flex items-center justify-between gap-2 text-[15px]">
+                      <span className="font-medium text-[#5C4100] truncate">{p.name}</span>
+                      <span className="tabular-nums text-[#7A5600] whitespace-nowrap"><span className="text-[#B08A2A] line-through mr-1.5">{fmt(p.before)}</span><b>{fmt(p.after)} kg</b></span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {s.emptySets > 0 && (
+          <p className="mt-4 flex items-start gap-2 rounded-xl bg-slate-100 px-3.5 py-2.5 text-[13px] text-slate-600">
+            <Info size={16} className="mt-0.5 text-slate-500" />
+            <span>Algumas séries ficaram vazias e não foram contabilizadas.</span>
+          </p>
+        )}
+
+        {s.items.length > 0 && (
+          <Card className="mt-5 overflow-hidden border-slate-200">
+            {s.items.map((it, i) => (
+              <div key={i} className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100 last:border-b-0">
+                <span className="min-w-0">
+                  <span className="block text-[15px] font-medium truncate">{it.name}</span>
+                  <span className="block text-[13px] text-slate-600">{it.sets.length} {it.sets.length === 1 ? 'série' : 'séries'} · {it.sets.map(x => x.reps + '×' + kgStr(x.kg)).join('  ')}</span>
+                </span>
+                <span className="text-[14px] font-bold tabular-nums whitespace-nowrap text-navy">{fmt(it.sets.reduce((a, x) => a + x.reps * x.kg, 0))} kg</span>
+              </div>
+            ))}
+          </Card>
+        )}
+
+        {sync && (
+          <Card className="mt-5 px-4 py-4 border-slate-200 anim-screen">
+            <p className="text-[16px] font-semibold leading-snug">
+              {sync.mode === 'changed' ? 'Você alterou os exercícios de hoje. O que deseja fazer?' : `A ficha “${sync.fichaName}” foi excluída. O que deseja fazer?`}
+            </p>
+            <div role="radiogroup" aria-label="O que fazer com a ficha" className="mt-3 space-y-2">
+              {opts.map(o => {
+                const on = choice === o.k;
+                return (
+                  <div key={o.k}>
+                    <button type="button" role="radio" aria-checked={on} onClick={() => setChoice(o.k)}
+                      className={'press w-full flex items-start gap-3 text-left rounded-xl border px-3.5 py-3 transition-colors ' + (on ? 'border-bright bg-soft' : 'border-slate-300 bg-white hover:bg-slate-50')}>
+                      <span className={'mt-0.5 h-5 w-5 shrink-0 rounded-full border-2 grid place-items-center ' + (on ? 'border-bright' : 'border-slate-400')}>
+                        {on && <span className="h-2.5 w-2.5 rounded-full bg-bright" />}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold">{o.t}</span>
+                        <span className="block text-[13px] text-slate-600">{o.d}</span>
+                      </span>
+                    </button>
+                    {o.k === 'new' && on && (
+                      <input id="nova-ficha-nome" aria-label="Nome da nova ficha" value={name} onChange={e => setName(e.target.value)} onFocus={e => e.target.select()}
+                        className="anim-fade mt-2 w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-[16px] outline-none focus:border-bright focus:ring-2 focus:ring-bright/25" />
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        )}
+
+        <div className="flex-1" />
+        <div className="sticky bottom-0 -mx-5 px-5 pt-3 pb-[calc(16px+env(safe-area-inset-bottom))] mt-5 bg-bg/95 backdrop-blur">
+          <button onClick={() => !blocked && onDone({ choice, name })} disabled={blocked}
+            className="press w-full h-12 rounded-xl bg-bright text-white font-semibold hover:bg-[#1D4ED8] disabled:bg-slate-300">Concluir</button>
+          {blocked && <p className="mt-1.5 text-center text-[13px] text-slate-500">{sync && !choice ? 'Escolha uma opção acima para concluir.' : 'Dê um nome à nova ficha.'}</p>}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Today({ workouts, setWorkouts, exercises, setExercises, go, back, notify }) {
+  const [draft, setDraft, saved] = useDraft();
+  const [last, setLast] = usePersisted(LAST_KEY, {});
+  const [hist, setHist] = usePersisted(HIST_KEY, []);
+  const [open, setOpen] = useState({});
+  const [picking, setPicking] = useState(false);
+  const [newEx, setNewEx] = useState(false);
+  const [pendingSwitch, setPendingSwitch] = useState(null);
+  const [discard, setDiscard] = useState(false);
+  const [cardioOpen, setCardioOpen] = useState(false);
+  const [cardioEdit, setCardioEdit] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const exMap = useMemo(() => Object.fromEntries(exercises.map(e => [e.id, e])), [exercises]);
+  const sortedW = useMemo(() => [...workouts].sort(byName), [workouts]);
+  const effIds = w => [...new Set(w.items.filter(i => exMap[i]))];
+  const now = new Date();
+  const weekday = cap(now.toLocaleDateString('pt-BR', { weekday: 'long' }));
+  const dateLabel = now.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+
+  const items = draft ? draft.items : [];
+  const cardio = draft ? draft.cardio : [];
+  const idsNow = items.map(i => i.exId);
+  const fichaNow = draft && draft.workoutId ? workouts.find(w => w.id === draft.workoutId) || null : null;
+  const fichaMissing = !!(draft && draft.workoutId && !fichaNow);
+  const baseIds = draft && draft.workoutId ? (draft.baseIds || (fichaNow ? effIds(fichaNow) : [])) : null;
+  const listChanged = !!(baseIds && !sameList(idsNow, baseIds));
+  const touched = items.some(hasData) || listChanged;
+  const totalTon = items.reduce((a, i) => a + i.sets.reduce((b, s) => b + setTon(s), 0), 0);
+  const totalSets = items.reduce((a, i) => a + i.sets.filter(isValid).length, 0);
+  const cardioMin = cardio.reduce((a, c) => a + num(c.min), 0);
+  const canFinish = totalSets > 0 || cardioMin > 0;
+
+  const start = id => {
+    const w = workouts.find(x => x.id === id); if (!w) return;
+    const ids = effIds(w);
+    setOpen({});
+    setDraft(d => ({
+      workoutId: w.id, workoutName: w.name, baseIds: ids, startedAt: (d && d.startedAt) || Date.now(),
+      items: ids.map(i => ({
+        exId: i, name: exMap[i].name, cat: exMap[i].cat,
+        sets: Array.from({ length: last[i] ? Math.max(1, last[i].sets.length) : 3 }, emptySet)
+      })),
+      cardio: d ? d.cardio : []
+    }));
+  };
+  const choose = id => {
+    if (!id || (draft && id === draft.workoutId)) return;
+    if (touched) setPendingSwitch(id); else start(id);
+  };
+
+  const ops = useSessionOps(draft, setDraft, { exMap, lastOf: id => last[id], notify });
+  const closePicker = () => { setPicking(false); ops.afterPicker(); };
+  const addCardio = c => setDraft(d => d ? { ...d, cardio: [...d.cardio, c] } : { workoutId: null, workoutName: 'Cardio', startedAt: Date.now(), items: [], cardio: [c] });
+  const updateCardio = c => setDraft(d => d ? { ...d, cardio: d.cardio.map(x => x.id === c.id ? c : x) } : d);
+  const removeCardio = id => setDraft(d => {
+    const nd = { ...d, cardio: d.cardio.filter(c => c.id !== id) };
+    return !nd.workoutId && nd.cardio.length === 0 && nd.items.length === 0 ? null : nd;
+  });
+
+  const finish = () => {
+    if (!canFinish) return;
+    const date = todayStr();
+    const { doneItems, doneCardio, emptySets, tonnage, sets } = buildDone(items, cardio);
+    const prevMax = {};
+    hist.forEach(h => (h.items || []).forEach(it => it.sets.forEach(s => {
+      prevMax[it.exId] = Math.max(prevMax[it.exId] == null ? -Infinity : prevMax[it.exId], s.kg);
+    })));
+    const prs = [];
+    doneItems.forEach(it => {
+      const mx = Math.max(...it.sets.map(s => s.kg));
+      if (mx > 0 && prevMax[it.exId] != null && mx > prevMax[it.exId]) prs.push({ exId: it.exId, name: it.name, before: prevMax[it.exId], after: mx });
+    });
+
+    const ids = idsNow.filter(i => exMap[i]);
+    let sync = null;
+    if (draft.workoutId && ids.length) {
+      if (fichaMissing) sync = { mode: 'missing', fichaId: null, fichaName: draft.workoutName, ids, defaultName: uniqueName(draft.workoutName, workouts) };
+      else if (listChanged) sync = { mode: 'changed', fichaId: fichaNow.id, fichaName: fichaNow.name, ids, defaultName: uniqueName(fichaNow.name, workouts) };
+    }
+
+    const entry = {
+      id: uid(), date, finishedAt: Date.now(), startedAt: draft.startedAt || null,
+      workoutId: draft.workoutId, workoutName: draft.workoutName,
+      items: doneItems, cardio: doneCardio, tonnage, sets, prs: prs.map(p => p.exId)
+    };
+    setHist(h => [...h, entry]);
+    setLast(l => { const n = { ...l }; doneItems.forEach(it => { n[it.exId] = { date, sets: it.sets }; }); return n; });
+    setDraft(null);
+    store.remove(DRAFT_KEY);
+    setSummary({ ...entry, prs, emptySets, cardioMin: doneCardio.reduce((a, c) => a + c.min, 0), sync });
+  };
+
+  const concluir = ({ choice, name }) => {
+    const sync = summary && summary.sync;
+    if (sync && choice === 'update' && sync.fichaId) {
+      setWorkouts(ws => ws.map(w => w.id === sync.fichaId ? { ...w, items: sync.ids } : w));
+    } else if (sync && choice === 'new') {
+      setWorkouts(ws => [...ws, { id: uid(), name: uniqueName(name, ws), items: sync.ids }]);
+    }
+    setSummary(null);
+    back();
+  };
+
+  const emptyMsg = draft && draft.workoutId && baseIds && baseIds.length === 0
+    ? 'Este treino ainda não tem exercícios.' : 'Nenhum exercício na lista de hoje.';
+
+  return (
+    <div className="anim-screen">
+      <Card className="px-4 py-4 border-slate-200">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-[24px] font-bold tracking-tight leading-tight text-navy">{weekday}</p>
+          <p className="text-[14px] text-slate-600">{dateLabel}</p>
+        </div>
+        {sortedW.length === 0 && !fichaMissing ? (
+          <button onClick={() => go('treinos')} className="press mt-3 w-full h-12 rounded-xl border-2 border-dashed border-bright/40 text-bright font-semibold hover:bg-soft">
+            Crie um treino em Meus Treinos
+          </button>
+        ) : (
+          <label className="block mt-3">
+            <span className="text-[13px] font-semibold text-slate-600">Treino de hoje</span>
+            <div className="relative mt-1">
+              <select id="hoje-treino" value={draft && draft.workoutId ? draft.workoutId : ''} onChange={e => choose(e.target.value)}
+                className="appearance-none w-full h-12 pl-3.5 pr-10 rounded-xl border border-slate-300 bg-white text-[16px] font-semibold outline-none focus:border-bright focus:ring-2 focus:ring-bright/25">
+                <option value="" disabled>Escolha o treino…</option>
+                {fichaMissing && <option value={draft.workoutId}>{draft.workoutName} (ficha excluída)</option>}
+                {sortedW.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+              <ChevronDown size={20} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            </div>
+          </label>
+        )}
+        {draft && (
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[13px] text-slate-600">
+              {saved ? <><CheckCircle size={15} className="text-mint" /> Rascunho salvo</> : 'Salvando…'}
+            </span>
+            <button onClick={() => setDiscard(true)} className="press h-9 px-2 rounded-lg text-[13px] font-medium text-slate-600 hover:text-red-600 hover:bg-red-50">Descartar</button>
+          </div>
+        )}
+      </Card>
+
+      {!draft && sortedW.length > 0 && (
+        <div className="pt-10 pb-4 text-center text-slate-500">
+          <span className="inline-grid place-items-center h-14 w-14 rounded-2xl bg-bright/10 text-bright"><Dumbbell size={26} /></span>
+          <p className="mt-3 text-[15px]">Escolha o treino acima para começar.</p>
+        </div>
+      )}
+
+      {draft && items.length === 0 && (
+        <Card className="mt-3 px-4 py-6 text-center border-slate-200 anim-fade">
+          <p className="text-[15px] text-slate-600">{emptyMsg}</p>
+          <button onClick={() => setPicking(true)}
+            className="press mt-3 w-full h-12 rounded-xl bg-bright text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#1D4ED8]">
+            <Plus size={19} strokeWidth={2.6} /> Adicionar exercício hoje
+          </button>
+          {draft.workoutId && !fichaMissing && (
+            <button onClick={() => go('treinos')} className="press mt-2 h-10 px-3 rounded-lg text-[14px] font-semibold text-bright hover:bg-soft">Ir para Meus Treinos</button>
+          )}
+        </Card>
+      )}
+
+      <ExerciseSection items={items} lastOf={id => last[id]} open={open} setOpen={setOpen} ops={ops}
+        onAdd={() => setPicking(true)} addLabel="Adicionar exercício hoje" />
+
+      <CardioSection cardio={cardio} onAdd={() => setCardioOpen(true)} onRemove={removeCardio} onEdit={setCardioEdit} />
+
+      {draft && (
+        <div className="mt-5">
+          <SummaryCard tonnage={totalTon} sets={totalSets} cardioMin={cardioMin} />
+          <button onClick={finish} disabled={!canFinish}
+            className="press mt-3 w-full h-12 rounded-2xl bg-bright text-white text-[16px] font-bold flex items-center justify-center gap-2 shadow-[0_6px_16px_rgba(37,99,235,.30)] hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:shadow-none">
+            <Check size={20} strokeWidth={2.8} /> Finalizar Treino
+          </button>
+          {!canFinish && <p className="mt-2 text-center text-[13px] text-slate-500">Preencha ao menos uma série ou adicione cardio para finalizar.</p>}
+        </div>
+      )}
+
+      {picking && <PickExerciseSheet onCreateEx={ex => setExercises(xs => [...xs, ex])} exercises={exercises} already={new Set(idsNow)} onPick={ops.addEx} onRename={(id, nm) => { setExercises(xs => xs.map(x => x.id === id ? { ...x, name: nm } : x)); setDraft(d => d ? { ...d, items: d.items.map(i => i.exId === id ? { ...i, name: nm } : i) } : d); }}
+        onClose={closePicker} />}
+      {newEx && <AddExerciseSheet onClose={() => { setNewEx(false); setPicking(true); }}
+        onAdd={(name, cat) => setExercises(xs => [...xs, { id: uid(), name, cat }])} />}
+      {(cardioOpen || cardioEdit) && <CardioSheet key={cardioEdit ? cardioEdit.id : 'new'} exercises={exercises} initial={cardioEdit} onClose={() => { setCardioOpen(false); setCardioEdit(null); }} onAdd={cardioEdit ? updateCardio : addCardio} />}
+      {pendingSwitch && <Confirm text="Trocar de treino?" sub="O que você já preencheu ou alterou neste treino será descartado. O cardio continua." yesLabel="Trocar" danger={false}
+        onNo={() => setPendingSwitch(null)} onYes={() => { start(pendingSwitch); setPendingSwitch(null); }} />}
+      {discard && <Confirm text="Descartar rascunho?" sub="Tudo o que foi preenchido hoje será apagado." yesLabel="Descartar"
+        onNo={() => setDiscard(false)} onYes={() => { setDraft(null); setDiscard(false); }} />}
+      {summary && <Summary s={summary} onDone={concluir} notify={notify} />}
+    </div>
+  );
+}
+
+/* ---------- Peças compartilhadas (Hoje + Histórico) ---------- */
+const MONTHS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const WEEK = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const ymd = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const longDay = s => cap(parseYmd(s).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+const fullDate = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+const sortHist = h => [...h].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.finishedAt || 0) - (b.finishedAt || 0));
+const entrySets = e => (e.items || []).reduce((a, it) => a + it.sets.length, 0);
+const entryTon = e => (e.items || []).reduce((a, it) => a + it.sets.reduce((b, s) => b + s.reps * s.kg, 0), 0);
+const entryCardio = e => (e.cardio || []).reduce((a, c) => a + c.min, 0);
+
+/* séries válidas, cardio, tonelagem e contagem de séries vazias a partir do que está na tela */
+const buildDone = (items, cardio) => {
+  const doneItems = items.map(it => ({
+    exId: it.exId, name: it.name, cat: it.cat,
+    sets: it.sets.filter(isValid).map(s => ({ reps: num(s.reps), kg: num(s.kg) }))
+  })).filter(it => it.sets.length);
+  const doneCardio = cardio.filter(c => num(c.min) > 0).map(c => ({ mod: c.mod, min: num(c.min) }));
+  const emptySets = items.reduce((a, it) => a + it.sets.filter(s => !isValid(s)).length, 0);
+  const tonnage = doneItems.reduce((a, it) => a + it.sets.reduce((b, s) => b + s.reps * s.kg, 0), 0);
+  const sets = doneItems.reduce((a, it) => a + it.sets.length, 0);
+  return { doneItems, doneCardio, emptySets, tonnage, sets };
+};
+
+/* PRs de cada registro, na ordem cronológica: bateu o maior peso já registrado antes (a 1ª vez não conta) */
+const computePRs = hist => {
+  const max = {}, by = {};
+  sortHist(hist).forEach(e => {
+    const list = [];
+    (e.items || []).forEach(it => {
+      if (!it.sets.length) return;
+      const mx = Math.max(...it.sets.map(s => s.kg));
+      if (mx > 0 && max[it.exId] != null && mx > max[it.exId]) list.push({ exId: it.exId, name: it.name, before: max[it.exId], after: mx });
+      max[it.exId] = max[it.exId] == null ? mx : Math.max(max[it.exId], mx);
+    });
+    by[e.id] = list;
+  });
+  return by;
+};
+const recomputePRs = hist => { const by = computePRs(hist); return hist.map(e => ({ ...e, prs: (by[e.id] || []).map(p => p.exId) })); };
+const rebuildLast = hist => {
+  const l = {};
+  sortHist(hist).forEach(e => (e.items || []).forEach(it => { l[it.exId] = { date: e.date, sets: it.sets }; }));
+  return l;
+};
+const lastBefore = (hist, exId, date, excludeId) => {
+  let best = null;
+  hist.forEach(e => {
+    if (e.id === excludeId || e.date >= date) return;
+    const it = (e.items || []).find(i => i.exId === exId); if (!it) return;
+    if (!best || e.date > best.date || (e.date === best.date && (e.finishedAt || 0) > (best.finishedAt || 0))) best = { date: e.date, finishedAt: e.finishedAt, sets: it.sets };
+  });
+  return best ? { date: best.date, sets: best.sets } : null;
+};
+const computeRecords = (hist, exMap) => {
+  const rec = {}, names = {}, cats = {};
+  sortHist(hist).forEach(e => (e.items || []).forEach(it => {
+    names[it.exId] = it.name; cats[it.exId] = it.cat;
+    it.sets.forEach(s => {
+      if (!(s.kg > 0)) return;
+      const r = rec[it.exId];
+      if (!r || s.kg > r.kg) rec[it.exId] = { exId: it.exId, kg: s.kg, reps: s.reps, date: e.date };
+      else if (s.kg === r.kg && e.date === r.date && s.reps > r.reps) r.reps = s.reps;
+    });
+  }));
+  return Object.values(rec).map(r => ({ ...r, name: (exMap[r.exId] && exMap[r.exId].name) || names[r.exId], cat: (exMap[r.exId] && exMap[r.exId].cat) || cats[r.exId] }));
+};
+
+/* handlers de exercícios de uma sessão (usados no Treino de Hoje e no editor do histórico) */
+function useSessionOps(draft, setDraft, { exMap, lastOf, notify }) {
+  const [flash, setFlash] = useState(null);
+  const lastAdded = useRef(null);
+  const items = draft ? draft.items : [];
+  useEffect(() => {
+    if (!flash) return;
+    const el = document.querySelector('[data-ex="' + flash + '"]');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    const t = setTimeout(() => setFlash(null), 1000);
+    return () => clearTimeout(t);
+  }, [flash]);
+  const setItems = fn => setDraft(d => d ? { ...d, items: fn(d.items) } : d);
+  const upItem = (exId, fn) => setItems(its => its.map(it => it.exId === exId ? fn(it) : it));
+  const onCount = (exId, n) => {
+    const it = items.find(x => x.exId === exId); if (!it) return;
+    n = Math.max(1, Math.min(12, n)); if (n === it.sets.length) return;
+    const prev = it.sets;
+    const lostData = prev.slice(n).some(s => s.reps !== '' || s.kg !== '');
+    upItem(exId, x => { const sets = x.sets.slice(0, n); while (sets.length < n) sets.push(emptySet()); return { ...x, sets }; });
+    if (lostData) notify('Série com dados removida', () => upItem(exId, x => ({ ...x, sets: prev })));
+  };
+  const onField = (exId, si, f, v) => upItem(exId, it => ({ ...it, sets: it.sets.map((s, k) => k === si ? { ...s, [f]: v } : s) }));
+  const lastItem = it => { const l = lastOf(it.exId); return l ? { ...it, sets: l.sets.map(s => ({ reps: String(s.reps), kg: kgStr(s.kg) })) } : it; };
+  const applyLast = exIds => {
+    const prev = items;
+    const overwrote = prev.some(it => exIds.includes(it.exId) && lastOf(it.exId) && hasData(it));
+    setItems(its => its.map(it => exIds.includes(it.exId) ? lastItem(it) : it));
+    if (overwrote) notify('Valores do último treino aplicados', () => setItems(() => prev));
+  };
+  const move = (exId, dir) => {
+    setItems(its => {
+      const i = its.findIndex(x => x.exId === exId), j = i + dir;
+      if (i < 0 || j < 0 || j >= its.length) return its;
+      const n = [...its]; [n[i], n[j]] = [n[j], n[i]]; return n;
+    });
+    setFlash(exId);
+  };
+  const removeEx = exId => {
+    const idx = items.findIndex(x => x.exId === exId); if (idx < 0) return;
+    const it = items[idx];
+    setItems(its => its.filter(x => x.exId !== exId));
+    notify('"' + it.name + '" removido', () => setItems(its => its.some(x => x.exId === exId) ? its : [...its.slice(0, idx), it, ...its.slice(idx)]));
+  };
+  const addEx = (exId, exObj) => {
+    const ex = exObj || exMap[exId]; if (!ex) return;
+    lastAdded.current = exId;
+    setDraft(d => {
+      if (!d || d.items.some(x => x.exId === exId)) return d;
+      const l = lastOf(exId);
+      const n = l ? Math.max(1, l.sets.length) : 3;
+      return { ...d, items: [...d.items, { exId, name: ex.name, cat: ex.cat, sets: Array.from({ length: n }, emptySet) }] };
+    });
+  };
+  const afterPicker = () => { if (lastAdded.current) { setFlash(lastAdded.current); lastAdded.current = null; } };
+  return { flash, setItems, upItem, onCount, onField, applyLast, move, removeEx, addEx, afterPicker };
+}
+
+function ExerciseSection({ items, lastOf, open, setOpen, ops, onAdd, addLabel }) {
+  if (!items.length) return null;
+  const ids = items.map(i => i.exId);
+  const anyLast = items.some(i => lastOf(i.exId));
+  return (
+    <>
+      <div className="mt-4 mb-2 flex items-center justify-between gap-2 px-1">
+        <p className="text-[13px] font-semibold text-slate-600">Exercícios · {items.length}</p>
+        {anyLast && (
+          <button onClick={() => ops.applyLast(ids)} className="press h-9 px-2 -mr-2 rounded-lg flex items-center gap-1.5 text-[13px] font-semibold text-bright hover:bg-soft">
+            <History size={16} /> Usar último treino em tudo
+          </button>
+        )}
+      </div>
+      <div className="space-y-2.5">
+        {items.map((it, idx) => (
+          <ExerciseLog key={it.exId} item={it} idx={idx} total={items.length} last={lastOf(it.exId)}
+            open={!!open[it.exId]} flash={ops.flash === it.exId}
+            onToggle={() => setOpen(o => ({ ...o, [it.exId]: !o[it.exId] }))}
+            onCount={ops.onCount} onField={ops.onField} onUseLast={ops.applyLast} onMove={ops.move} onRemove={ops.removeEx} />
+        ))}
+      </div>
+      <button onClick={onAdd}
+        className="press mt-3 w-full h-12 rounded-xl border-2 border-bright/35 bg-white text-navy font-semibold flex items-center justify-center gap-2 hover:bg-soft">
+        <Plus size={19} strokeWidth={2.6} className="text-bright" /> {addLabel}
+      </button>
+    </>
+  );
+}
+
+function CardioSection({ cardio, onAdd, onRemove, onEdit }) {
+  return (
+    <>
+      {cardio.length > 0 && (
+        <div className="mt-6">
+          <p className="px-1 pb-2 text-[13px] font-semibold text-slate-600">Cardio</p>
+          <Card className="overflow-hidden border-slate-200">
+            {cardio.map(c => (
+              <div key={c.id} className="anim-fade flex items-center gap-3 pl-4 pr-1.5 min-h-[56px] border-b border-slate-100 last:border-b-0">
+                <span className="h-9 w-9 rounded-lg bg-mint/10 text-mint grid place-items-center"><HeartPulse size={18} /></span>
+                <button type="button" aria-label={'Editar cardio ' + c.mod} onClick={() => onEdit(c)} className="press flex-1 min-w-0 h-14 flex items-center gap-3 text-left">
+                  <span className="flex-1 text-[15px] font-medium truncate">{c.mod}</span>
+                  <span className="flex items-center gap-1 text-[14px] text-slate-700 tabular-nums"><Timer size={15} /> {c.min} min</span>
+                  <Pencil size={14} className="text-slate-400" />
+                </button>
+                <IconBtn label={'Remover ' + c.mod} onClick={() => onRemove(c.id)} className="text-slate-500 hover:text-red-500 hover:bg-red-50"><X size={18} /></IconBtn>
+              </div>
+            ))}
+          </Card>
+        </div>
+      )}
+      <button onClick={onAdd}
+        className="press mt-3 mx-auto flex items-center gap-1.5 h-11 px-4 rounded-xl text-[14px] font-semibold text-slate-600 hover:bg-white hover:text-bright">
+        <HeartPulse size={18} /> Adicionar Cardio
+      </button>
+    </>
+  );
+}
+
+function SummaryCard({ title = 'Resumo de hoje', tonnage, sets, cardioMin }) {
+  return (
+    <div className="rounded-2xl bg-soft border border-[#BFDBFE] px-4 py-4">
+      <p className="text-[13px] font-semibold text-slate-600">{title}</p>
+      <div className="mt-2 grid grid-cols-[1.35fr_1fr_1fr] gap-3">
+        <div>
+          <p className="text-[12px] text-slate-600">Tonelagem total</p>
+          <p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{fmt(tonnage)}<span className="ml-0.5 text-[13px] font-semibold">kg</span></p>
+        </div>
+        <div>
+          <p className="text-[12px] text-slate-600">Séries válidas</p>
+          <p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{sets}</p>
+        </div>
+        <div>
+          <p className="text-[12px] text-slate-600">Cardio</p>
+          <p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{fmt(cardioMin)}<span className="ml-0.5 text-[13px] font-semibold">min</span></p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Histórico e Calendário ---------- */
+const GoldBadge = ({ children, className = '' }) => (
+  <span className={'inline-flex items-center gap-1 h-6 px-2 rounded-full bg-[#FFF7DB] border border-[#F0D98A] text-[#8A6508] text-[12px] font-bold whitespace-nowrap ' + className}>
+    <Trophy size={13} strokeWidth={2.4} />{children}
+  </span>
+);
+
+function FullSheet({ title, subtitle, onClose, z = 55, children }) {
+  useScrollLock();
+  return portal(
+    <div className="fixed inset-0 bg-bg anim-sheet" style={{ zIndex: z }}>
+      <div className="mx-auto w-full max-w-[480px] h-full flex flex-col">
+        <header className="shrink-0 bg-white border-b border-slate-200 pt-[env(safe-area-inset-top)]">
+          <div className="flex items-center gap-1 px-2 h-16">
+            <IconBtn label="Voltar" onClick={onClose}><ChevronLeft size={24} /></IconBtn>
+            <div className="flex-1 min-w-0 pl-1">
+              <h2 className="text-[18px] font-bold leading-tight truncate">{title}</h2>
+              {subtitle && <p className="text-[13px] text-slate-600 truncate">{subtitle}</p>}
+            </div>
+          </div>
+        </header>
+        <div className="flex-1 overflow-y-auto px-4 pt-4 pb-[calc(28px+env(safe-area-inset-bottom))]">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+function DayDetail({ date, entries, prsBy, onClose, onEdit, onDelete, onAdd, notify }) {
+  const [share, setShare] = useState(null);
+  return (
+    <FullSheet title={longDay(date)} subtitle={entries.length === 1 ? '1 treino registrado' : entries.length + ' treinos registrados'} onClose={onClose}>
+      <div className="space-y-3">
+        {entries.map(e => {
+          const prs = prsBy[e.id] || [];
+          const prIds = new Set(prs.map(p => p.exId));
+          const cm = entryCardio(e);
+          const time = e.finishedAt && !e.manual ? new Date(e.finishedAt).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+          return (
+            <Card key={e.id} className="overflow-hidden border-slate-200 anim-fade" data-entry={e.id}>
+              <div className="bg-soft px-4 py-3 flex items-start gap-3">
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold text-[17px] leading-snug truncate">{e.workoutName}</p>
+                  <p className="text-[13px] text-slate-600">{e.manual ? 'Registro manual' : time ? 'Finalizado às ' + time : 'Registrado'}</p>
+                </div>
+                {prs.length > 0 && <GoldBadge>PR{prs.length > 1 ? ' ×' + prs.length : ''}</GoldBadge>}
+              </div>
+              <div className="grid grid-cols-3 gap-2 px-4 py-3 border-b border-slate-100">
+                <div><p className="text-[12px] text-slate-600">Tonelagem</p><p className="text-[18px] font-bold text-navy tabular-nums leading-tight">{fmt(entryTon(e))}<span className="ml-0.5 text-[12px] font-semibold">kg</span></p></div>
+                <div><p className="text-[12px] text-slate-600">Séries</p><p className="text-[18px] font-bold text-navy tabular-nums leading-tight">{entrySets(e)}</p></div>
+                <div><p className="text-[12px] text-slate-600">Cardio</p><p className="text-[18px] font-bold text-navy tabular-nums leading-tight">{fmt(cm)}<span className="ml-0.5 text-[12px] font-semibold">min</span></p></div>
+              </div>
+              <ul>
+                {(e.items || []).map(it => (
+                  <li key={it.exId} className="px-4 py-2.5 border-b border-slate-100 last:border-b-0">
+                    <p className="flex items-center gap-1.5 text-[15px] font-medium">
+                      <span className="truncate">{it.name}</span>
+                      {prIds.has(it.exId) && <Trophy size={14} strokeWidth={2.4} className="text-[#C99A0E]" />}
+                    </p>
+                    <p className="text-[13px] text-slate-600 tabular-nums">{it.sets.map(s => s.reps + '×' + kgStr(s.kg)).join('  ·  ')}</p>
+                  </li>
+                ))}
+                {(e.cardio || []).map((c, i) => (
+                  <li key={'c' + i} className="px-4 py-2.5 border-b border-slate-100 last:border-b-0 flex items-center gap-2">
+                    <HeartPulse size={16} className="text-mint" />
+                    <span className="flex-1 text-[15px] font-medium truncate">{c.mod}</span>
+                    <span className="text-[14px] text-slate-700 tabular-nums">{c.min} min</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex items-center justify-between gap-2 px-3 py-2 bg-slate-50 border-t border-slate-100">
+                <button onClick={() => onEdit(e)} className="press h-10 px-4 rounded-xl border border-bright/40 bg-white text-bright font-semibold flex items-center gap-1.5 hover:bg-soft">
+                  <Pencil size={16} /> Editar
+                </button>
+                <button onClick={() => setShare(buildShare(e))}
+                  className="press h-10 px-3 rounded-xl text-slate-600 font-medium flex items-center gap-1.5 hover:bg-white hover:text-bright">
+                  <Share2 size={16} /> Compartilhar
+                </button>
+                <button onClick={() => onDelete(e)} className="press h-10 px-3 rounded-xl text-red-600 font-medium flex items-center gap-1.5 hover:bg-red-50">
+                  <Trash2 size={16} /> Excluir
+                </button>
+              </div>
+            </Card>
+          );
+        })}
+      </div>
+      <button onClick={onAdd} className="press mt-4 w-full h-12 rounded-xl border-2 border-dashed border-bright/40 text-bright font-semibold flex items-center justify-center gap-2 hover:bg-soft">
+        <Plus size={19} strokeWidth={2.6} /> Registrar outro treino neste dia
+      </button>
+      {share && <ShareSheet text={share} notify={notify} onClose={() => setShare(null)} />}
+    </FullSheet>
+  );
+}
+
+function EntryEditor({ mode, date, entry, hist, workouts, exercises, setExercises, notify, onSave, onClose }) {
+  const exMap = useMemo(() => Object.fromEntries(exercises.map(e => [e.id, e])), [exercises]);
+  const sortedW = useMemo(() => [...workouts].sort(byName), [workouts]);
+  const lastOf = id => lastBefore(hist, id, date, entry && entry.id);
+  const [draft, setDraft] = useState(() => entry ? {
+    workoutId: entry.workoutId || null, workoutName: entry.workoutName,
+    items: (entry.items || []).map(it => ({ exId: it.exId, name: it.name, cat: it.cat, sets: it.sets.map(s => ({ reps: String(s.reps), kg: kgStr(s.kg) })) })),
+    cardio: (entry.cardio || []).map(c => ({ id: uid(), mod: c.mod, min: String(c.min) }))
+  } : { workoutId: null, workoutName: '', items: [], cardio: [] });
+  const initialJson = useRef(JSON.stringify(draft));
+  const dirty = JSON.stringify(draft) !== initialJson.current;
+  const [open, setOpen] = useState({});
+  const [picking, setPicking] = useState(false);
+  const [newEx, setNewEx] = useState(false);
+  const [cardioOpen, setCardioOpen] = useState(false);
+  const [cardioEdit, setCardioEdit] = useState(null);
+  const [pendingFicha, setPendingFicha] = useState(null);
+  const [askDiscard, setAskDiscard] = useState(false);
+  const ops = useSessionOps(draft, setDraft, { exMap, lastOf, notify });
+  const items = draft.items, cardio = draft.cardio;
+  const idsNow = items.map(i => i.exId);
+  const done = buildDone(items, cardio);
+  const cardioMin = done.doneCardio.reduce((a, c) => a + c.min, 0);
+  const canSave = done.sets > 0 || done.doneCardio.length > 0;
+
+  const startFicha = id => {
+    const w = workouts.find(x => x.id === id); if (!w) return;
+    const ids = [...new Set(w.items.filter(i => exMap[i]))];
+    setOpen({});
+    setDraft(d => ({
+      ...d, workoutId: w.id, workoutName: w.name,
+      items: ids.map(i => ({ exId: i, name: exMap[i].name, cat: exMap[i].cat, sets: Array.from({ length: lastOf(i) ? Math.max(1, lastOf(i).sets.length) : 3 }, emptySet) }))
+    }));
+  };
+  const choose = id => {
+    if (id === (draft.workoutId || '')) return;
+    if (id === '') { setDraft(d => ({ ...d, workoutId: null, workoutName: '' })); return; }
+    if (items.some(hasData)) setPendingFicha(id); else startFicha(id);
+  };
+  const addCardio = c => setDraft(d => ({ ...d, cardio: [...d.cardio, c] }));
+  const updateCardio = c => setDraft(d => ({ ...d, cardio: d.cardio.map(x => x.id === c.id ? c : x) }));
+  const removeCardio = id => setDraft(d => ({ ...d, cardio: d.cardio.filter(c => c.id !== id) }));
+  const requestClose = () => dirty ? setAskDiscard(true) : onClose();
+  const save = () => {
+    if (!canSave) return;
+    onSave({
+      workoutId: draft.workoutId, workoutName: draft.workoutName || (done.doneItems.length ? 'Treino avulso' : 'Cardio'),
+      items: done.doneItems, cardio: done.doneCardio, tonnage: done.tonnage, sets: done.sets
+    });
+  };
+
+  return (
+    <FullSheet z={57} title={mode === 'edit' ? 'Editar treino' : 'Registrar treino'} subtitle={longDay(date)} onClose={requestClose}>
+      <Card className="px-4 py-4 border-slate-200">
+        {mode === 'new' ? (
+          <label className="block">
+            <span className="text-[13px] font-semibold text-slate-600">Treino</span>
+            <div className="relative mt-1">
+              <select id="retro-treino" value={draft.workoutId || ''} onChange={e => choose(e.target.value)}
+                className="appearance-none w-full h-12 pl-3.5 pr-10 rounded-xl border border-slate-300 bg-white text-[16px] font-semibold outline-none focus:border-bright focus:ring-2 focus:ring-bright/25">
+                <option value="">Treino avulso (sem ficha)</option>
+                {sortedW.map(w => <option key={w.id} value={w.id}>{w.name}</option>)}
+              </select>
+              <ChevronDown size={20} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            </div>
+          </label>
+        ) : (
+          <div>
+            <p className="text-[13px] font-semibold text-slate-600">Treino</p>
+            <p className="text-[18px] font-bold text-navy">{draft.workoutName}</p>
+          </div>
+        )}
+      </Card>
+
+      {items.length === 0 && (
+        <Card className="mt-3 px-4 py-5 text-center border-slate-200">
+          <p className="text-[15px] text-slate-600">{mode === 'new' ? 'Escolha uma ficha acima ou adicione exercícios.' : 'Nenhum exercício neste registro.'}</p>
+          <button onClick={() => setPicking(true)}
+            className="press mt-3 w-full h-12 rounded-xl bg-bright text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#1D4ED8]">
+            <Plus size={19} strokeWidth={2.6} /> Adicionar exercício
+          </button>
+        </Card>
+      )}
+      <ExerciseSection items={items} lastOf={lastOf} open={open} setOpen={setOpen} ops={ops} onAdd={() => setPicking(true)} addLabel="Adicionar exercício" />
+      <CardioSection cardio={cardio} onAdd={() => setCardioOpen(true)} onRemove={removeCardio} onEdit={setCardioEdit} />
+
+      <div className="mt-5">
+        <SummaryCard title="Resumo do registro" tonnage={done.tonnage} sets={done.sets} cardioMin={cardioMin} />
+        {canSave && done.emptySets > 0 && <p className="mt-2 px-1 text-[13px] text-slate-500">{done.emptySets} {done.emptySets === 1 ? 'série vazia não será salva' : 'séries vazias não serão salvas'}.</p>}
+        <button onClick={save} disabled={!canSave}
+          className="press mt-3 w-full h-12 rounded-2xl bg-bright text-white text-[16px] font-bold flex items-center justify-center gap-2 shadow-[0_6px_16px_rgba(37,99,235,.30)] hover:bg-[#1D4ED8] disabled:bg-slate-300 disabled:shadow-none">
+          <Check size={20} strokeWidth={2.8} /> {mode === 'edit' ? 'Salvar alterações' : 'Salvar treino'}
+        </button>
+        {!canSave && <p className="mt-2 text-center text-[13px] text-slate-500">{mode === 'edit' ? 'Para apagar o registro, volte e use Excluir.' : 'Preencha ao menos uma série ou adicione cardio.'}</p>}
+      </div>
+
+      {picking && <PickExerciseSheet onCreateEx={ex => setExercises(xs => [...xs, ex])} exercises={exercises} already={new Set(idsNow)} onPick={ops.addEx} onRename={(id, nm) => { setExercises(xs => xs.map(x => x.id === id ? { ...x, name: nm } : x)); setDraft(d => d ? { ...d, items: d.items.map(i => i.exId === id ? { ...i, name: nm } : i) } : d); }}
+        onClose={() => { setPicking(false); ops.afterPicker(); }} />}
+      {newEx && <AddExerciseSheet onClose={() => { setNewEx(false); setPicking(true); }}
+        onAdd={(name, cat) => setExercises(xs => [...xs, { id: uid(), name, cat }])} />}
+      {(cardioOpen || cardioEdit) && <CardioSheet key={cardioEdit ? cardioEdit.id : 'new'} exercises={exercises} initial={cardioEdit} onClose={() => { setCardioOpen(false); setCardioEdit(null); }} onAdd={cardioEdit ? updateCardio : addCardio} />}
+      {pendingFicha && <Confirm text="Trocar de treino?" sub="O que você já preencheu será descartado." yesLabel="Trocar" danger={false}
+        onNo={() => setPendingFicha(null)} onYes={() => { startFicha(pendingFicha); setPendingFicha(null); }} />}
+      {askDiscard && <Confirm text="Descartar alterações?" sub="O que você mudou neste treino não será salvo." yesLabel="Descartar"
+        onNo={() => setAskDiscard(false)} onYes={() => { setAskDiscard(false); onClose(); }} />}
+    </FullSheet>
+  );
+}
+
+function RecordsCard({ records, sort, setSort }) {
+  const [all, setAll] = useState(false);
+  const list = useMemo(() => [...records].sort(sort === 'az'
+    ? (a, b) => collator.compare(a.name, b.name)
+    : (a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : collator.compare(a.name, b.name)), [records, sort]);
+  const shown = all ? list : list.slice(0, 6);
+  return (
+    <Card className="overflow-hidden border-slate-200">
+      <div className="flex items-center justify-between gap-2 pl-4 pr-3 py-3">
+        <div className="min-w-0">
+          <p className="text-[16px] font-bold leading-tight">Quadro de Recordes</p>
+          <p className="text-[13px] text-slate-600">Maior carga por exercício</p>
+        </div>
+        <div role="radiogroup" aria-label="Ordenar recordes" className="flex shrink-0 rounded-lg bg-slate-100 p-0.5 text-[12px] font-semibold">
+          {[['recent', 'Recentes'], ['az', 'A–Z']].map(([k, l]) => (
+            <button key={k} type="button" role="radio" aria-checked={sort === k} onClick={() => setSort(k)}
+              className={'h-8 px-2.5 rounded-md transition-colors ' + (sort === k ? 'bg-white text-navy shadow-sm' : 'text-slate-600')}>{l}</button>
+          ))}
+        </div>
+      </div>
+      {list.length === 0 ? (
+        <p className="px-4 pb-5 pt-1 text-[14px] text-slate-500">Seus recordes aparecem aqui depois do primeiro treino com carga.</p>
+      ) : (
+        <ul className="border-t border-slate-100">
+          {shown.map(r => (
+            <li key={r.exId} className="flex items-center gap-3 px-4 min-h-[58px] border-b border-slate-100 last:border-b-0">
+              <span className="h-8 w-8 shrink-0 rounded-full grid place-items-center bg-[#FFF7DB] border border-[#F0D98A] text-[#B8860B]"><Trophy size={15} strokeWidth={2.4} /></span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-[15px] font-medium truncate">{r.name}</span>
+                <span className="block text-[13px] text-slate-600 truncate">{r.cat} · {fullDate(r.date)}</span>
+              </span>
+              <span className="text-right">
+                <span className="block text-[16px] font-bold tabular-nums text-navy">{fmt(r.kg)} kg</span>
+                <span className="block text-[12px] text-slate-500 tabular-nums">× {r.reps}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {list.length > 6 && (
+        <button onClick={() => setAll(a => !a)} className="press w-full h-11 border-t border-slate-100 text-[14px] font-semibold text-bright hover:bg-soft flex items-center justify-center gap-1.5">
+          {all ? 'Mostrar menos' : 'Ver mais'}
+          <ChevronDown size={16} className={'transition-transform duration-200 ' + (all ? 'rotate-180' : '')} />
+        </button>
+      )}
+    </Card>
+  );
+}
+
+const Dot = ({ kind }) => kind === 'pr'
+  ? <span className="block h-[9px] w-[9px] rounded-full bg-[#D4A017] ring-2 ring-[#D4A017]/30 shadow-[0_0_6px_rgba(212,160,23,.75)]" />
+  : <span className={'block h-2 w-2 rounded-full ' + (kind === 'str' ? 'bg-[#2563EB]' : 'bg-[#F59E0B]')} />;
+const Legend = ({ kind, children }) => (
+  <span className="flex items-center gap-1.5">{kind ? <Dot kind={kind} /> : <span className="block h-3 w-3 rounded bg-soft ring-2 ring-bright/50" />}{children}</span>
+);
+
+function HistoryScreen({ workouts, exercises, setExercises, notify, goal = 2, setGoal }) {
+  const [flameOpen, setFlameOpen] = useState(false);
+  const [hist, setHistRaw] = usePersisted(HIST_KEY, []);
+  const [, setLast] = usePersisted(LAST_KEY, {});
+  const histRef = useRef(hist); histRef.current = hist;
+  const commit = fn => {
+    const nh = recomputePRs(fn(histRef.current));
+    histRef.current = nh; setHistRaw(nh); setLast(rebuildLast(nh));
+  };
+  const now = new Date();
+  const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() });
+  const [day, setDay] = useState(null);
+  const [emptyDay, setEmptyDay] = useState(null);
+  const [editor, setEditor] = useState(null);
+  const [delEntry, setDelEntry] = useState(null);
+  const [recSort, setRecSort] = usePersisted('dt.ui.prOrdem', 'recent');
+  const exMap = useMemo(() => Object.fromEntries(exercises.map(e => [e.id, e])), [exercises]);
+  const prsBy = useMemo(() => computePRs(hist), [hist]);
+  const byDate = useMemo(() => {
+    const m = {};
+    hist.forEach(e => { (m[e.date] = m[e.date] || []).push(e); });
+    Object.values(m).forEach(a => a.sort((x, y) => (x.finishedAt || 0) - (y.finishedAt || 0)));
+    return m;
+  }, [hist]);
+  const records = useMemo(() => computeRecords(hist, exMap), [hist, exMap]);
+  const today = todayStr();
+
+  useEffect(() => { if (day && !byDate[day]) setDay(null); }, [day, byDate]);
+
+  const kindOf = date => {
+    const es = byDate[date]; if (!es) return null;
+    if (es.some(e => (prsBy[e.id] || []).length > 0)) return 'pr';
+    if (es.some(e => (e.items || []).length > 0)) return 'str';
+    return 'car';
+  };
+  const { y, m } = cursor;
+  const dim = new Date(y, m + 1, 0).getDate();
+  const startDow = new Date(y, m, 1).getDay();
+  const cells = [...Array(startDow).fill(null), ...Array.from({ length: dim }, (_, i) => i + 1)];
+  const isCurrent = y === now.getFullYear() && m === now.getMonth();
+  const shiftMonth = d => setCursor(c => { const t = new Date(c.y, c.m + d, 1); return { y: t.getFullYear(), m: t.getMonth() }; });
+  const monthLabel = cap(MONTHS[m]) + ' ' + y;
+
+  const prefix = y + '-' + pad(m + 1) + '-';
+  const monthEntries = hist.filter(e => e.date.startsWith(prefix));
+  const daysTrained = new Set(monthEntries.map(e => e.date)).size;
+  const flameSt = useMemo(() => weekStats(hist, goal, todayStr()), [hist, goal]);
+  const mSets = monthEntries.reduce((a, e) => a + entrySets(e), 0);
+  const mTon = monthEntries.reduce((a, e) => a + entryTon(e), 0);
+  const pct = Math.min(100, Math.round(daysTrained / dim * 100));
+
+  const tap = date => {
+    if (date > today) return;
+    if (byDate[date]) setDay(date); else setEmptyDay(date);
+  };
+  const save = data => {
+    const ed = editor;
+    if (ed.mode === 'edit') {
+      commit(h => h.map(e => e.id === ed.entryId ? { ...e, ...data } : e));
+    } else {
+      const [yy, mm, dd] = ed.date.split('-').map(Number);
+      const fin = ed.date === today ? Date.now() : new Date(yy, mm - 1, dd, 12, 0, 0).getTime();
+      commit(h => [...h, { id: uid(), date: ed.date, finishedAt: fin, startedAt: null, manual: true, prs: [], ...data }]);
+    }
+    setEditor(null);
+    notify(ed.mode === 'edit' ? 'Alterações salvas' : 'Treino registrado em ' + shortDate(ed.date));
+  };
+  const doDelete = () => {
+    const e = delEntry; setDelEntry(null); if (!e) return;
+    commit(h => h.filter(x => x.id !== e.id));
+    notify('Treino excluído', () => commit(h => h.some(x => x.id === e.id) ? h : [...h, e]));
+  };
+
+  const dayEntries = day ? byDate[day] || [] : [];
+  const editEntry = editor && editor.mode === 'edit' ? hist.find(e => e.id === editor.entryId) : null;
+
+  return (
+    <div className="anim-screen space-y-4">
+      <Card className="px-2.5 pt-2 pb-3 border-slate-200">
+        <div className="flex items-center gap-2 pl-1.5">
+          <p className="text-[18px] font-bold tracking-tight truncate">{monthLabel}</p>
+          {!isCurrent && (
+            <button onClick={() => setCursor({ y: now.getFullYear(), m: now.getMonth() })}
+              className="press anim-fade h-7 px-3 shrink-0 rounded-full bg-bright text-white text-[12px] font-bold hover:bg-[#1D4ED8]">Hoje</button>
+          )}
+          <div className="flex-1" />
+          <IconBtn label="Mês anterior" onClick={() => shiftMonth(-1)}><ChevronLeft size={22} /></IconBtn>
+          <IconBtn label="Próximo mês" onClick={() => shiftMonth(1)}><ChevronRight size={22} /></IconBtn>
+        </div>
+        <div className="mt-1 grid grid-cols-7 text-center text-[12px] font-semibold text-slate-500">
+          {WEEK.map(w => <span key={w} className="py-1.5">{w}</span>)}
+        </div>
+        <div key={y + '-' + m} className="anim-fade grid grid-cols-7 gap-y-1">
+          {cells.map((d, i) => {
+            if (d === null) return <span key={'b' + i} />;
+            const date = ymd(y, m, d), isToday = date === today, future = date > today, kind = kindOf(date);
+            return (
+              <button key={date} type="button" disabled={future} onClick={() => tap(date)} data-day={date}
+                aria-label={d + ' de ' + MONTHS[m] + (isToday ? ', hoje' : '') + (kind === 'pr' ? ', recorde pessoal' : kind === 'str' ? ', treino de musculação' : kind === 'car' ? ', apenas cardio' : '')}
+                className={'press mx-auto h-12 w-full max-w-[48px] rounded-xl flex flex-col items-center justify-center gap-1 ' +
+                  (future ? 'text-slate-300 ' : 'hover:bg-slate-100 ') +
+                  (isToday ? 'bg-soft ring-2 ring-bright/50 text-navy font-bold' : future ? '' : 'text-slate-800 font-medium')}>
+                <span className="text-[15px] leading-none tabular-nums">{d}</span>
+                <span className="h-[9px] grid place-items-center">{kind && <Dot kind={kind} />}</span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="mt-3 pt-3 mx-1.5 border-t border-slate-100 flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-slate-600">
+          <Legend kind="str">Musculação</Legend>
+          <Legend kind="car">Só cardio</Legend>
+          <Legend kind="pr">Recorde (PR)</Legend>
+          <Legend>Hoje</Legend>
+        </div>
+      </Card>
+
+      {hist.length === 0 && (
+        <p className="flex items-start gap-2 px-1 text-[14px] text-slate-500"><Info size={16} className="mt-0.5 shrink-0 text-bright" />
+          <span>Ainda não há treinos. Finalize um “Treino de Hoje” ou toque em um dia passado no calendário para registrar.</span></p>
+      )}
+      <div className="rounded-2xl bg-soft border border-[#BFDBFE] px-4 py-4">
+        <div className="flex items-center justify-between gap-2 min-h-[36px]">
+          <p className="min-w-0 truncate text-[13px] font-semibold text-slate-600">Constância · {cap(MONTHS[m])} <span className="font-normal text-slate-500 tabular-nums">· {daysTrained}/{dim} dias</span></p>
+          {(
+            <button type="button" onClick={() => setFlameOpen(true)} aria-label={'Sequência semanal: ' + flameSt.streak}
+              className="press shrink-0 h-9 pl-1.5 pr-2.5 rounded-full border border-line bg-white flex items-center gap-1 hover:bg-slate-50">
+              <Flame level={levelOf(flameSt.streak)} size={22} />
+              <span className="font-display text-[15px] font-bold tabular-nums">{flameSt.streak}</span>
+            </button>
+          )}
+        </div>
+        <div className="mt-2 grid grid-cols-[1fr_1fr_1.3fr] gap-3">
+          <div><p className="text-[12px] text-slate-600">Dias treinados</p><p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{daysTrained}</p></div>
+          <div><p className="text-[12px] text-slate-600">Séries válidas</p><p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{mSets}</p></div>
+          <div><p className="text-[12px] text-slate-600">Tonelagem</p><p className="text-[22px] font-bold leading-tight text-navy tabular-nums">{fmt(mTon)}<span className="ml-0.5 text-[13px] font-semibold">kg</span></p></div>
+        </div>
+        <div className="mt-3 h-2 rounded-full bg-[#C9D8F0] overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={dim} aria-valuenow={daysTrained} aria-label="Dias treinados no mês">
+          <div className="h-full rounded-full bg-bright transition-[width] duration-500 ease-out" style={{ width: pct + '%' }} />
+        </div>
+      </div>
+
+      <RecordsCard records={records} sort={recSort} setSort={setRecSort} />
+      {flameOpen && <StreakDialog st={flameSt} goal={goal} setGoal={setGoal} onClose={() => setFlameOpen(false)} />}
+
+      {day && dayEntries.length > 0 && (
+        <DayDetail date={day} entries={dayEntries} prsBy={prsBy} notify={notify} onClose={() => setDay(null)}
+          onEdit={e => setEditor({ mode: 'edit', date: day, entryId: e.id })}
+          onDelete={e => setDelEntry(e)}
+          onAdd={() => setEditor({ mode: 'new', date: day })} />
+      )}
+      {emptyDay && (
+        <Sheet title={longDay(emptyDay)} onClose={() => setEmptyDay(null)}>
+          <p className="text-[15px] text-slate-700">Nenhum treino registrado neste dia.</p>
+          <p className="mt-1 text-[14px] text-slate-500">{emptyDay === today
+            ? 'Para treinar agora, use “Treino de Hoje”. Se já treinou, dá para lançar aqui.'
+            : 'Esqueceu de lançar? Registre agora com a data de ' + fullDate(emptyDay) + '.'}</p>
+          <button onClick={() => { const d = emptyDay; setEmptyDay(null); setEditor({ mode: 'new', date: d }); }}
+            className="press mt-4 w-full h-12 rounded-xl bg-bright text-white font-semibold flex items-center justify-center gap-2 hover:bg-[#1D4ED8]">
+            <Plus size={19} strokeWidth={2.6} /> Registrar treino neste dia
+          </button>
+        </Sheet>
+      )}
+      {editor && (editor.mode === 'new' || editEntry) && (
+        <EntryEditor key={editor.mode + editor.date + (editor.entryId || '')} mode={editor.mode} date={editor.date} entry={editEntry} hist={hist}
+          workouts={workouts} exercises={exercises} setExercises={setExercises} notify={notify}
+          onSave={save} onClose={() => setEditor(null)} />
+      )}
+      {delEntry && <Confirm text="Excluir este treino?" sub={`"${delEntry.workoutName}" de ${fullDate(delEntry.date)} será removido e os recordes serão recalculados.`}
+        onNo={() => setDelEntry(null)} onYes={doDelete} />}
+    </div>
+  );
+}
+
+/* ---------- Corpo: peso e medidas ---------- */
+const CORPO_KEY = 'dt.corpo.v1', MED_KEY = 'dt.corpo.medidas.v1', THEME_KEY = 'dt.ui.tema';
+const LIST_KEY = 'dt.corpo.listaMedidas.v1', VIS_KEY = 'dt.corpo.visiveis.v1';
+const MEASURES = [
+  { k: 'braco_esq', label: 'Braço Esq.' }, { k: 'braco_dir', label: 'Braço Dir.' }, { k: 'cintura', label: 'Cintura' },
+  { k: 'abdomen_inf', label: 'Abdômen Inf.' }, { k: 'quadril', label: 'Quadril' }, { k: 'coxa_esq', label: 'Coxa Esq.' },
+  { k: 'coxa_dir', label: 'Coxa Dir.' }, { k: 'pant_esq', label: 'Panturrilha Esq.' }, { k: 'pant_dir', label: 'Panturrilha Dir.' },
+  { k: 'antebraco', label: 'Antebraço' },
+];
+const labelMap = list => { const o = {}; list.forEach(m => { o[m.k] = m.label; }); return o; };
+const unitOf = k => k === 'peso' ? 'kg' : 'cm';
+const fmtV = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+const fmtT = n => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const round2 = n => Math.round(n * 100) / 100;
+const valOf = (r, k) => { const v = k === 'peso' ? r.peso : (r.m || {})[k]; return typeof v === 'number' && isFinite(v) ? v : null; };
+const putRecord = (rs, rec) => [...rs.filter(r => r.date !== rec.date), rec].sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+const isEmptyRec = r => r.peso == null && Object.keys(r.m || {}).length === 0;
+const longDate = s => { const [y, m, d] = s.split('-'); return d + '/' + m + '/' + y; };
+const parseDay = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
+const toStr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addMonths = (d, n) => {
+  const day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n);
+  d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); return d;
+};
+const PERIODS = [['1s', '1 sem'], ['2s', '2 sem'], ['1m', '1 mês'], ['3m', '3 meses'], ['6m', '6 meses'], ['1a', '1 ano'], ['2a', '2 anos'], ['5a', '5 anos'], ['all', 'Tudo']];
+const periodStart = (p, today) => {
+  if (p === 'all') return '';
+  const d = parseDay(today);
+  if (p === '1s') d.setDate(d.getDate() - 7);
+  else if (p === '2s') d.setDate(d.getDate() - 14);
+  else if (p === '1m') addMonths(d, -1);
+  else if (p === '3m') addMonths(d, -3);
+  else if (p === '6m') addMonths(d, -6);
+  else if (p === '1a') addMonths(d, -12);
+  else if (p === '2a') addMonths(d, -24);
+  else if (p === '5a') addMonths(d, -60);
+  return toStr(d);
+};
+const parseField = s => { const n = parseFloat(String(s == null ? '' : s).replace(',', '.')); return isFinite(n) && n > 0 ? round2(n) : null; };
+const fromRecord = r => {
+  const vals = {}; Object.keys(r.m || {}).forEach(k => { vals[k] = kgStr(r.m[k]); });
+  return { peso: r.peso != null ? kgStr(r.peso) : '', vals };
+};
+const newForm = (date = todayStr()) => ({ date, peso: '', vals: {}, dirty: false, over: false });
+const fieldCls = 'w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-slate-50 text-[16px] outline-none transition-colors focus:bg-white focus:border-bright focus:ring-2 focus:ring-bright/25';
+
+const ArrowRight = mk('M5 12h14', 'M12 5l7 7-7 7');
+const SlidersIcon = mk('M4 21v-7', 'M4 10V3', 'M12 21v-9', 'M12 8V3', 'M20 21v-5', 'M20 12V3', 'M1 14h6', 'M9 8h6', 'M17 16h6');
+const Sun = mk(<circle cx="12" cy="12" r="4" />, 'M12 2v2', 'M12 20v2', 'M4.9 4.9l1.4 1.4', 'M17.7 17.7l1.4 1.4', 'M2 12h2', 'M20 12h2', 'M4.9 19.1l1.4-1.4', 'M17.7 6.3l1.4-1.4');
+const Moon = mk('M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z');
+const Download = mk('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M7 10l5 5 5-5', 'M12 15V3');
+const Upload = mk('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4', 'M17 8l-5-5-5 5', 'M12 3v12');
+
+function Switch({ on, onChange, label }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)}
+      className={'press relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy ' + (on ? 'bg-bright' : 'bg-slate-300')}>
+      <span className={'absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-[#ffffff] shadow transition-transform duration-200 ' + (on ? 'translate-x-5' : '')} />
+    </button>
+  );
+}
+
+function ManageMeasuresSheet({ list, setList, active, setActive, setVisible, onClose }) {
+  const [name, setName] = useState('');
+  const [err, setErr] = useState('');
+  const [del, setDel] = useState(null);
+  const toggle = k => setActive(a => a.includes(k) ? a.filter(x => x !== k) : list.map(m => m.k).filter(x => x === k || a.includes(x)));
+  const add = e => {
+    e.preventDefault();
+    const n = name.trim(); if (!n) return;
+    if (list.some(m => m.label.toLowerCase() === n.toLowerCase())) { setErr('Já existe uma medida com esse nome.'); return; }
+    const k = 'm_' + uid();
+    setList(l => [...l, { k, label: n }]);
+    setActive(a => [...a, k]);
+    setVisible(v => [...v, k]);
+    setName(''); setErr('');
+  };
+  const remove = k => {
+    setList(l => l.filter(m => m.k !== k));
+    setActive(a => a.filter(x => x !== k));
+    setVisible(v => v.filter(x => x !== k));
+    setDel(null);
+  };
+  return (
+    <Sheet title="Gerenciar medidas" onClose={onClose}>
+      <form onSubmit={add} className="flex gap-2">
+        <input id="nova-medida" value={name} onChange={e => { setName(e.target.value); setErr(''); }} placeholder="Nova medida (ex: Peitoral)" aria-label="Nome da nova medida"
+          className={fieldCls + ' !h-11 flex-1 min-w-0'} />
+        <button type="submit" disabled={!name.trim()} className="press h-11 px-4 rounded-xl bg-navy text-white font-semibold flex items-center gap-1 hover:bg-[#1a3278] disabled:opacity-40">
+          <Plus size={17} /> Adicionar
+        </button>
+      </form>
+      {err && <p role="alert" className="mt-2 text-[13px] font-medium text-red-600">{err}</p>}
+      <p className="mt-3 mb-2 text-[13px] text-slate-500">A chave mostra ou esconde a medida no registro (o histórico fica guardado). A lixeira tira a medida da lista.</p>
+      <div className="rounded-2xl border border-line divide-y divide-line">
+        {list.length === 0 && <p className="px-4 py-3.5 text-[14px] text-slate-500">Nenhuma medida na lista.</p>}
+        {list.map(m => (
+          <div key={m.k} className="flex items-center gap-2 pl-4 pr-1.5 h-14">
+            <span className="flex-1 min-w-0 truncate text-[16px] font-medium">{m.label}</span>
+            <Switch on={active.includes(m.k)} onChange={() => toggle(m.k)} label={m.label} />
+            <IconBtn label={'Excluir medida ' + m.label} onClick={() => setDel(m)} className="text-red-500 hover:bg-red-50"><Trash2 size={18} /></IconBtn>
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={onClose} className="press mt-4 w-full h-11 rounded-xl border border-line font-semibold text-slate-700 hover:bg-slate-50">Pronto</button>
+      {del && <Confirm text="Você tem certeza?" sub={'A medida "' + del.label + '" será removida da lista.'} onNo={() => setDel(null)} onYes={() => remove(del.k)} />}
+    </Sheet>
+  );
+}
+
+function Registrar({ records, setRecords, list, setList, active, setActive, setVisible, form, setForm, notify }) {
+  const today = todayStr();
+  const [err, setErr] = useState('');
+  const [manage, setManage] = useState(false);
+  const [askOver, setAskOver] = useState(false);
+  const labels = labelMap(list);
+  const shown = list.filter(m => active.includes(m.k));
+  const existing = records.find(r => r.date === form.date) || null;
+  const view = form.dirty ? form : { ...form, ...(existing ? fromRecord(existing) : { peso: '', vals: {} }) };
+  const edit = patch => { setErr(''); setForm({ ...view, ...patch, dirty: true }); };
+  const changeDate = d => {
+    if (!d || d > today) return;
+    setErr('');
+    const has = records.some(r => r.date === d);
+    setForm(form.dirty ? { ...view, date: d, over: has } : newForm(d));
+  };
+  const lastOf = k => {
+    for (let i = records.length - 1; i >= 0; i--) {
+      const r = records[i]; if (r.date >= view.date) continue;
+      const v = valOf(r, k); if (v != null) return v;
+    }
+    return null;
+  };
+
+  const doSave = () => {
+    setAskOver(false);
+    const bad = [];
+    const pesoTxt = String(view.peso).trim();
+    const peso = pesoTxt ? parseField(pesoTxt) : null;
+    if (pesoTxt && (peso == null || peso > 500)) bad.push('Peso');
+    const shownKeys = shown.map(m => m.k);
+    const m = {};
+    if (existing) Object.keys(existing.m || {}).forEach(k => { if (!shownKeys.includes(k)) m[k] = existing.m[k]; });
+    shownKeys.forEach(k => {
+      const t = String(view.vals[k] == null ? '' : view.vals[k]).trim();
+      if (!t) return;
+      const v = parseField(t);
+      if (v == null || v > 300) bad.push(labels[k] || k); else m[k] = v;
+    });
+    if (bad.length) { setErr('Confira o valor de: ' + bad.join(', ') + '.'); return; }
+    if (peso == null && Object.keys(m).length === 0) { setErr('Preencha o peso ou ao menos uma medida.'); return; }
+    const rec = { id: existing ? existing.id : uid(), date: view.date, peso, m };
+    const prev = existing;
+    setRecords(rs => putRecord(rs, rec));
+    setForm(newForm(view.date));
+    notify(prev ? 'Registro atualizado' : 'Registro salvo', () => setRecords(rs => prev ? putRecord(rs, prev) : rs.filter(r => r.date !== rec.date)));
+  };
+  const onSave = e => { e.preventDefault(); if (existing && form.dirty && form.over) setAskOver(true); else doSave(); };
+
+  return (
+    <form onSubmit={onSave} className="anim-screen space-y-3.5" noValidate>
+      <Card className="p-4">
+        <label htmlFor="corpo-data" className="text-[14px] font-medium text-slate-600">Data do registro</label>
+        <div className="mt-1.5 flex items-center gap-2">
+          <input id="corpo-data" type="date" value={view.date} max={today} onChange={e => changeDate(e.target.value)} className={fieldCls + ' flex-1 min-w-0'} />
+          {view.date !== today ? (
+            <button type="button" onClick={() => changeDate(today)}
+              className="press h-11 shrink-0 px-3 rounded-xl bg-soft border border-bright/40 text-bright font-semibold text-[14px] flex items-center gap-1.5 hover:bg-[#E3EEFE]">
+              <CalendarDays size={16} /> Data de hoje
+            </button>
+          ) : (
+            <span aria-disabled="true" className="h-11 shrink-0 px-3.5 rounded-xl bg-slate-100 border border-line text-slate-500 font-medium text-[14px] grid place-items-center">Hoje</span>
+          )}
+        </div>
+        {existing && (
+          <p className="mt-2.5 flex items-start gap-1.5 text-[13px] text-slate-500">
+            <Info size={15} className="mt-0.5 text-bright" />
+            <span>{form.dirty && form.over ? 'Já existe um registro em ' + shortDate(view.date) + '. Ao salvar, ele será substituído.' : 'Registro de ' + shortDate(view.date) + ' carregado. Ao salvar, ele será atualizado.'}</span>
+          </p>
+        )}
+      </Card>
+
+      <Card className="p-4">
+        <label htmlFor="corpo-peso" className="text-[14px] font-semibold text-slate-800">Peso (kg)</label>
+        <div className="mt-1.5 relative">
+          <input id="corpo-peso" inputMode="decimal" autoComplete="off" value={view.peso} onChange={e => edit({ peso: e.target.value.replace(/[^\d.,]/g, '') })}
+            placeholder={lastOf('peso') != null ? fmtV(lastOf('peso')) : '0,0'}
+            className={fieldCls + ' !h-14 !text-[26px] font-display font-bold pr-14'} />
+          <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-medium text-slate-400">kg</span>
+        </div>
+      </Card>
+
+      <Card className="p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-[15px] font-semibold">Medidas <span className="font-normal text-slate-400">(cm, opcional)</span></h3>
+          <button type="button" onClick={() => setManage(true)}
+            className="press h-9 px-3 -mr-1 rounded-lg border border-line text-[13px] font-semibold text-slate-700 flex items-center gap-1.5 hover:bg-slate-50">
+            <SlidersIcon size={15} /> Gerenciar
+          </button>
+        </div>
+        {shown.length === 0 ? (
+          <p className="mt-3 text-[14px] text-slate-500">Nenhuma medida ativa. Toque em “Gerenciar” para escolher ou criar medidas.</p>
+        ) : (
+          <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
+            {shown.map(m => (
+              <label key={m.k} className="block min-w-0">
+                <span className="block truncate text-[13px] font-medium text-slate-600">{m.label}</span>
+                <div className="mt-1 relative">
+                  <input id={'corpo-m-' + m.k} aria-label={m.label + ' (cm)'} inputMode="decimal" autoComplete="off"
+                    value={view.vals[m.k] == null ? '' : view.vals[m.k]}
+                    onChange={e => edit({ vals: { ...view.vals, [m.k]: e.target.value.replace(/[^\d.,]/g, '') } })}
+                    placeholder={lastOf(m.k) != null ? fmtV(lastOf(m.k)) : '0'} className={fieldCls + ' !h-11 pr-11'} />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[13px] text-slate-400">cm</span>
+                </div>
+              </label>
+            ))}
+          </div>
+        )}
+      </Card>
+
+      {err && <p role="alert" className="px-1 text-[14px] font-medium text-red-600">{err}</p>}
+      <button type="submit" className="press w-full h-12 rounded-2xl bg-mint text-white text-[16px] font-semibold shadow-[0_6px_18px_rgba(5,150,105,.25)] hover:bg-[#047857] flex items-center justify-center gap-2">
+        <Check size={20} strokeWidth={2.8} /> {existing ? 'Atualizar registro' : 'Salvar registro'}
+      </button>
+
+      {manage && <ManageMeasuresSheet list={list} setList={setList} active={active} setActive={setActive} setVisible={setVisible} onClose={() => setManage(false)} />}
+      {askOver && <Confirm text="Substituir o registro?" sub={'Já existe um registro em ' + longDate(view.date) + '. Ele será sobrescrito pelo que você preencheu.'}
+        yesLabel="Substituir" danger={false} onNo={() => setAskOver(false)} onYes={doSave} />}
+    </form>
+  );
+}
+
+function LineChart({ pts, unit, sel, onSel }) {
+  const wrap = useRef(null);
+  const [w, setW] = useState(320);
+  useEffect(() => {
+    const el = wrap.current; if (!el) return;
+    const upd = () => { const x = el.clientWidth; if (x > 0) setW(x); };
+    upd();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(upd); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  const H = 200, L = 42, R = 16, T = 14, B = 28;
+  const xs = pts.map(p => dayNum(p.date)), vs = pts.map(p => p.v);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs);
+  let lo = Math.min(...vs), hi = Math.max(...vs);
+  const pad8 = (hi - lo) * 0.18 || Math.max(hi * 0.02, 0.5);
+  lo -= pad8; hi += pad8;
+  const px = d => (x1 === x0 ? L + (w - L - R) / 2 : L + (d - x0) / (x1 - x0) * (w - L - R));
+  const py = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const P = pts.map((p, i) => ({ x: px(xs[i]), y: py(p.v) }));
+  const line = P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+  const area = line + ' L' + P[P.length - 1].x.toFixed(1) + ' ' + (H - B) + ' L' + P[0].x.toFixed(1) + ' ' + (H - B) + ' Z';
+  const ticks = [hi, (hi + lo) / 2, lo];
+  const long = x1 - x0 > 300;
+  const lab = s => { const [y, m, d] = s.split('-'); return long ? m + '/' + y.slice(2) : d + '/' + m; };
+  const pick = e => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - r.left; let best = 0, bd = Infinity;
+    P.forEach((p, i) => { const dd = Math.abs(p.x - x); if (dd < bd) { bd = dd; best = i; } });
+    onSel(best);
+  };
+  const s = Math.min(sel, pts.length - 1);
+  return (
+    <div ref={wrap} className="w-full">
+      <svg width={w} height={H} viewBox={'0 0 ' + w + ' ' + H} role="img" data-chart
+        aria-label={'Gráfico com ' + pts.length + ' registros'} style={{ display: 'block', touchAction: 'pan-y' }}
+        onPointerDown={pick} onPointerMove={e => { if (e.pointerType === 'mouse' || e.buttons) pick(e); }}>
+        <defs>
+          <linearGradient id="corpoGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style={{ stopColor: 'var(--chart-line)', stopOpacity: 0.22 }} />
+            <stop offset="100%" style={{ stopColor: 'var(--chart-line)', stopOpacity: 0 }} />
+          </linearGradient>
+        </defs>
+        {ticks.map((t, i) => (
+          <g key={i}>
+            <line x1={L} x2={w - R} y1={py(t)} y2={py(t)} style={{ stroke: 'var(--chart-grid)' }} strokeWidth="1" strokeDasharray={i === 2 ? '' : '3 4'} />
+            <text x={L - 8} y={py(t) + 4} textAnchor="end" fontSize="11" style={{ fill: 'var(--chart-text)' }}>{fmtT(t)}</text>
+          </g>
+        ))}
+        {pts.length > 1 && <path d={area} fill="url(#corpoGrad)" />}
+        {pts.length > 1 && <path d={line} fill="none" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: 'var(--chart-line)' }} />}
+        {P.map((p, i) => pts.length <= 60 && i !== s ? (
+          <circle key={i} cx={p.x} cy={p.y} r="3.5" strokeWidth="2" style={{ fill: 'var(--chart-dot)', stroke: 'var(--chart-line)' }} />
+        ) : null)}
+        <line x1={P[s].x} x2={P[s].x} y1={T} y2={H - B} strokeWidth="1" strokeDasharray="2 3" style={{ stroke: 'var(--chart-line)', opacity: 0.55 }} />
+        <circle cx={P[s].x} cy={P[s].y} r="9" style={{ fill: 'var(--chart-line)', opacity: 0.18 }} />
+        <circle cx={P[s].x} cy={P[s].y} r="5.5" strokeWidth="2.5" style={{ fill: 'var(--chart-dot)', stroke: 'var(--chart-line)' }} />
+        {pts.length === 1
+          ? <text x={P[0].x} y={H - 8} textAnchor="middle" fontSize="11" style={{ fill: 'var(--chart-text)' }}>{lab(pts[0].date)}</text>
+          : (<>
+              <text x={Math.max(P[0].x, L)} y={H - 8} textAnchor="start" fontSize="11" style={{ fill: 'var(--chart-text)' }}>{lab(pts[0].date)}</text>
+              <text x={Math.min(P[P.length - 1].x, w - R)} y={H - 8} textAnchor="end" fontSize="11" style={{ fill: 'var(--chart-text)' }}>{lab(pts[pts.length - 1].date)}</text>
+            </>)}
+      </svg>
+    </div>
+  );
+}
+
+const diffStr = (d, unit) => (d > 0 ? '+' : d < 0 ? '-' : '') + fmtV(Math.abs(d)) + ' ' + unit;
+const DiffIcon = ({ d }) => d > 0 ? <ArrowUp size={14} strokeWidth={2.6} /> : d < 0 ? <ArrowDown size={14} strokeWidth={2.6} /> : <Minus size={14} strokeWidth={2.6} />;
+
+function RecordRows({ pts, series, unit, label, selDate, onSel, onEdit, onDelete }) {
+  const rows = [...pts].reverse();
+  const prevOf = p => { const i = series.findIndex(x => x.date === p.date); return i > 0 ? series[i - 1] : null; };
+  return (
+    <Card className="divide-y divide-line overflow-hidden">
+      {rows.map(p => {
+        const pv = prevOf(p); const d = pv ? round2(p.v - pv.v) : null;
+        return (
+          <div key={p.date} data-row={p.date} className={'flex items-center gap-1 pl-4 pr-2 h-16 ' + (selDate === p.date ? 'bg-soft' : '')}>
+            <button type="button" onClick={() => onSel && onSel(p.date)} className="flex-1 min-w-0 text-left h-full">
+              <span className="block text-[15px] font-semibold tabular-nums">{fmtV(p.v)} {unit}</span>
+              <span className="block text-[13px] text-slate-500 truncate">{longDate(p.date)}{d != null && d !== 0 ? ' · ' + diffStr(d, unit) : ''}</span>
+            </button>
+            <IconBtn label={'Editar registro de ' + shortDate(p.date)} onClick={() => onEdit(p.date)} className="text-slate-500"><Pencil size={18} /></IconBtn>
+            <IconBtn label={'Excluir ' + label + ' de ' + shortDate(p.date)} onClick={() => onDelete(p.date)} className="text-red-500 hover:bg-red-50 hover:text-red-600"><Trash2 size={18} /></IconBtn>
+          </div>
+        );
+      })}
+    </Card>
+  );
+}
+
+function VisibleSheet({ list, visible, setVisible, onClose }) {
+  const items = [{ k: 'peso', label: 'Peso' }, ...list];
+  const toggle = k => setVisible(v => v.includes(k) ? v.filter(x => x !== k) : [...v, k]);
+  return (
+    <Sheet title="Mostrar / Ocultar" onClose={onClose}>
+      <p className="text-[14px] text-slate-500 mb-3">Escolha o que aparece na Evolução.</p>
+      <div className="rounded-2xl border border-line divide-y divide-line">
+        {items.map(m => (
+          <div key={m.k} className="flex items-center gap-3 px-4 h-14">
+            <span className="flex-1 min-w-0 truncate text-[16px] font-medium">{m.label}</span>
+            <Switch on={visible.includes(m.k)} onChange={() => toggle(m.k)} label={'Mostrar ' + m.label} />
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={onClose} className="press mt-4 w-full h-11 rounded-xl border border-line font-semibold text-slate-700 hover:bg-slate-50">Pronto</button>
+    </Sheet>
+  );
+}
+
+function MeasureHistorySheet({ m, records, start, onEdit, onDelete, onClose }) {
+  const series = records.filter(r => valOf(r, m.k) != null).map(r => ({ date: r.date, v: valOf(r, m.k) }));
+  const pts = series.filter(p => !start || p.date >= start);
+  return (
+    <Sheet title={m.label} onClose={onClose}>
+      {pts.length === 0
+        ? <p className="text-[14px] text-slate-500 pb-2">Nenhum registro de {m.label.toLowerCase()} neste período.</p>
+        : <RecordRows pts={pts} series={series} unit="cm" label={m.label} onEdit={onEdit} onDelete={onDelete} />}
+    </Sheet>
+  );
+}
+
+function Evolucao({ records, list, visible, setVisible, onEdit, onDelete, goRegistrar }) {
+  const [per, setPer] = usePersisted('dt.ui.corpoPeriodo', '3m');
+  const [selDate, setSelDate] = useState(null);
+  const [showVis, setShowVis] = useState(false);
+  const [openM, setOpenM] = useState(null);
+  const today = todayStr();
+  const start = periodStart(per, today);
+  const inPer = p => !start || p.date >= start;
+
+  const pesoOn = visible.includes('peso');
+  const series = records.filter(r => r.peso != null).map(r => ({ date: r.date, v: r.peso }));
+  const pts = series.filter(inPer);
+  const si = selDate ? pts.findIndex(p => p.date === selDate) : -1;
+  const sel = si >= 0 ? si : pts.length - 1;
+  const first = pts[0], last = pts[pts.length - 1];
+  const diff = pts.length > 1 ? round2(last.v - first.v) : null;
+  const shownM = list.filter(m => visible.includes(m.k));
+  const openMeasure = openM && list.find(m => m.k === openM);
+  const hasAny = records.length > 0;
+
+  return (
+    <div className="anim-screen space-y-3.5">
+      <Card className="p-3.5">
+        <div className="flex items-center justify-between gap-2">
+          <p className="pl-0.5 text-[13px] font-medium text-slate-500">Período</p>
+          <button type="button" onClick={() => setShowVis(true)}
+            className="press h-9 px-3 rounded-lg border border-line text-[13px] font-semibold text-slate-700 flex items-center gap-1.5 hover:bg-slate-50">
+            <SlidersIcon size={15} /> Mostrar / Ocultar
+          </button>
+        </div>
+        <div className="mt-2.5 -mx-3.5 px-3.5 flex gap-2 overflow-x-auto" role="group" aria-label="Período">
+          {PERIODS.map(([k, l]) => (
+            <button key={k} type="button" onClick={() => { setPer(k); setSelDate(null); }} aria-pressed={per === k}
+              className={'press shrink-0 h-9 px-3.5 rounded-full border text-[14px] font-medium ' +
+                (per === k ? 'bg-navy border-navy text-white' : 'bg-white border-line text-slate-600 hover:bg-slate-50')}>{l}</button>
+          ))}
+        </div>
+      </Card>
+
+      {!hasAny && (
+        <Card className="p-6 text-center">
+          <span className="mx-auto h-14 w-14 rounded-2xl grid place-items-center bg-slate-100 text-slate-600"><HeartPulse size={26} /></span>
+          <p className="mt-3 font-semibold text-[16px]">Nenhum registro ainda</p>
+          <p className="mt-1 text-[14px] text-slate-500">Registre seu peso e medidas para ver a evolução aqui.</p>
+          <button type="button" onClick={goRegistrar} className="press mt-4 h-11 px-5 rounded-xl bg-navy text-white font-semibold hover:bg-[#1a3278]">Fazer o primeiro registro</button>
+        </Card>
+      )}
+
+      {hasAny && !pesoOn && shownM.length === 0 && (
+        <Card className="p-5 text-center"><p className="text-[14px] text-slate-500">Nada selecionado. Use “Mostrar / Ocultar” para escolher o que acompanhar.</p></Card>
+      )}
+
+      {hasAny && pesoOn && (
+        <section className="space-y-2.5" data-peso>
+          <h3 className="px-1 text-[13px] font-medium text-slate-500">Peso</h3>
+          {pts.length === 0 ? (
+            <Card className="p-5 text-center">
+              <p className="font-semibold text-[15px]">{series.length === 0 ? 'Sem registros de peso' : 'Nenhum peso neste período'}</p>
+              {series.length > 0 && per !== 'all' && <button type="button" onClick={() => setPer('all')} className="press mt-3 h-11 px-5 rounded-xl bg-soft border border-bright/40 text-bright font-semibold hover:bg-[#E3EEFE]">Ver tudo</button>}
+            </Card>
+          ) : (<>
+            <Card className="p-4" data-compare>
+              {pts.length > 1 ? (<>
+                <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <div>
+                    <p className="text-[12px] font-medium text-slate-500">Antes · {shortDate(first.date)}</p>
+                    <p className="font-display text-[24px] font-bold leading-tight tabular-nums">{fmtV(first.v)}<span className="ml-1 text-[14px] font-medium text-slate-400">kg</span></p>
+                  </div>
+                  <ArrowRight size={20} className="text-slate-300" />
+                  <div className="text-right">
+                    <p className="text-[12px] font-medium text-slate-500">Atual · {shortDate(last.date)}</p>
+                    <p className="font-display text-[24px] font-bold leading-tight tabular-nums">{fmtV(last.v)}<span className="ml-1 text-[14px] font-medium text-slate-400">kg</span></p>
+                  </div>
+                </div>
+                <div className="mt-3 flex justify-center">
+                  <span data-diff className="inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-slate-100 text-slate-800 font-display text-[16px] font-bold tabular-nums">
+                    <DiffIcon d={diff} />{diff === 0 ? 'Sem variação' : diffStr(diff, 'kg')}
+                  </span>
+                </div>
+              </>) : (
+                <div className="text-center">
+                  <p className="text-[12px] font-medium text-slate-500">Único registro no período · {shortDate(last.date)}</p>
+                  <p className="font-display text-[28px] font-bold leading-tight tabular-nums">{fmtV(last.v)}<span className="ml-1 text-[15px] font-medium text-slate-400">kg</span></p>
+                </div>
+              )}
+            </Card>
+            <Card className="p-4 pb-3">
+              <div className="flex items-baseline justify-end gap-2 min-h-[24px]">
+                <p data-sel className="text-[13px] text-slate-500">{longDate(pts[sel].date)} · <span className="font-semibold text-slate-800 tabular-nums">{fmtV(pts[sel].v)} kg</span></p>
+              </div>
+              <LineChart pts={pts} unit="kg" sel={sel} onSel={i => setSelDate(pts[i].date)} />
+            </Card>
+            <RecordRows pts={pts} series={series} unit="kg" label="Peso" selDate={pts[sel].date} onSel={setSelDate}
+              onEdit={onEdit} onDelete={d => onDelete(d, 'peso')} />
+          </>)}
+        </section>
+      )}
+
+      {hasAny && shownM.length > 0 && (
+        <section className="space-y-2.5">
+          <h3 className="px-1 text-[13px] font-medium text-slate-500">Medidas</h3>
+          <div className="grid grid-cols-2 gap-2.5">
+            {shownM.map(m => {
+              const mp = records.filter(r => valOf(r, m.k) != null && inPer(r)).map(r => ({ date: r.date, v: valOf(r, m.k) }));
+              const f = mp[0], l = mp[mp.length - 1], d = mp.length > 1 ? round2(l.v - f.v) : null;
+              return (
+                <button key={m.k} type="button" data-measure={m.k} onClick={() => setOpenM(m.k)}
+                  className="press text-left rounded-2xl bg-white border border-line card-e p-3.5 hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy">
+                  <span className="block truncate text-[13px] font-medium text-slate-600">{m.label}</span>
+                  {mp.length === 0 ? (
+                    <span className="block mt-2 text-[14px] text-slate-400">Sem registros</span>
+                  ) : (<>
+                    <span className="block mt-1 font-display text-[22px] font-bold leading-tight tabular-nums">{fmtV(l.v)}<span className="ml-1 text-[13px] font-medium text-slate-400">cm</span></span>
+                    <span className="block text-[12px] text-slate-500 tabular-nums">{d != null ? 'Antes: ' + fmtV(f.v) + ' cm' : shortDate(l.date)}</span>
+                    <span data-mdiff className={'mt-2 inline-flex items-center gap-1 h-6 px-2 rounded-full text-[12px] font-bold tabular-nums ' + (d == null ? 'bg-slate-100 text-slate-500' : 'bg-soft text-navy')}>
+                      {d == null ? '1 registro' : (<><DiffIcon d={d} />{diffStr(d, 'cm')}</>)}
+                    </span>
+                  </>)}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {showVis && <VisibleSheet list={list} visible={visible} setVisible={setVisible} onClose={() => setShowVis(false)} />}
+      {openMeasure && <MeasureHistorySheet m={openMeasure} records={records} start={start} onClose={() => setOpenM(null)}
+        onEdit={d => { setOpenM(null); onEdit(d); }} onDelete={d => onDelete(d, openMeasure.k)} />}
+    </div>
+  );
+}
+
+function BodyTab({ records, setRecords, list, setList, active, setActive, visible, setVisible, form, setForm, notify }) {
+  const [sub, setSub] = usePersisted('dt.ui.corpoSub', 'registrar');
+  const labels = labelMap(list);
+  const delItem = (date, k) => {
+    const r = records.find(x => x.date === date); if (!r) return;
+    let next;
+    if (k === 'peso') next = { ...r, peso: null };
+    else { const m = { ...(r.m || {}) }; delete m[k]; next = { ...r, m }; }
+    setRecords(rs => isEmptyRec(next) ? rs.filter(x => x.date !== date) : putRecord(rs, next));
+    notify((k === 'peso' ? 'Peso' : labels[k] || 'Medida') + ' de ' + shortDate(date) + ' excluído', () => setRecords(rs => putRecord(rs, r)));
+  };
+  const jump = date => { setForm(newForm(date)); setSub('registrar'); };
+  return (
+    <div className="space-y-3.5">
+      <div role="tablist" aria-label="Corpo" className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 border border-line">
+        {[['registrar', 'Registrar'], ['evolucao', 'Evolução']].map(([k, l]) => (
+          <button key={k} type="button" role="tab" aria-selected={sub === k} onClick={() => setSub(k)}
+            className={'press h-10 rounded-xl text-[15px] font-semibold transition-colors ' + (sub === k ? 'seg-on bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800')}>{l}</button>
+        ))}
+      </div>
+      {sub === 'registrar'
+        ? <Registrar records={records} setRecords={setRecords} list={list} setList={setList} active={active} setActive={setActive} setVisible={setVisible} form={form} setForm={setForm} notify={notify} />
+        : <Evolucao records={records} list={list} visible={visible} setVisible={setVisible} onEdit={jump} onDelete={delItem} goRegistrar={() => setSub('registrar')} />}
+    </div>
+  );
+}
+
+/* ---------- Backup, importação e reset ---------- */
+const FLAME_KEY = 'dt.ui.foguinho', CATS_KEY = 'dt.categorias.v1';
+const ALL_KEYS = [GOAL_KEY, FLAME_KEY, CATS_KEY, 'dt.exercicios.v1', 'dt.treinos.v1', 'dt.historico.v1', 'dt.ultimos.v1', 'dt.rascunho.v1', CORPO_KEY, MED_KEY, LIST_KEY, VIS_KEY,
+  'dt.ui.configAberta', 'dt.ui.prOrdem', THEME_KEY, 'dt.ui.corpoSub', 'dt.ui.corpoItem', 'dt.ui.corpoPeriodo'];
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
+const isStr = v => typeof v === 'string';
+const everyItem = (arr, f) => Array.isArray(arr) && arr.every(x => isObj(x) && f(x));
+const CHECKS = {
+  'dt.exercicios.v1': [v => everyItem(v, x => isStr(x.id) && isStr(x.name) && isStr(x.cat)), 'exercícios'],
+  'dt.treinos.v1': [v => everyItem(v, x => isStr(x.id) && isStr(x.name) && Array.isArray(x.items)), 'treinos'],
+  'dt.historico.v1': [v => everyItem(v, x => isStr(x.id) && isStr(x.date) && DATE_RE.test(x.date) && Array.isArray(x.items) && x.items.every(i => isObj(i) && Array.isArray(i.sets))), 'histórico'],
+  'dt.ultimos.v1': [v => isObj(v), 'últimos treinos'],
+  'dt.rascunho.v1': [v => v === null || (isObj(v) && Array.isArray(v.items)), 'rascunho do treino'],
+  [CORPO_KEY]: [v => everyItem(v, x => isStr(x.date) && DATE_RE.test(x.date) && (x.peso == null || typeof x.peso === 'number') && (x.m == null || isObj(x.m))), 'medidas corporais'],
+  [MED_KEY]: [v => Array.isArray(v) && v.every(k => isStr(k) && k.trim()), 'medidas ativas'],
+  [LIST_KEY]: [v => everyItem(v, x => isStr(x.k) && x.k.trim() && isStr(x.label) && x.label.trim()) && new Set(v.map(x => x.k)).size === v.length, 'lista de medidas'],
+  [VIS_KEY]: [v => Array.isArray(v) && v.every(k => isStr(k) && k.trim()), 'itens visíveis da evolução'],
+  [FLAME_KEY]: [v => typeof v === 'boolean', 'preferências'],
+  [CATS_KEY]: [v => Array.isArray(v) && v.every(c => isStr(c) && c.trim()) && new Set(v.map(c => c.toLowerCase())).size === v.length, 'grupos musculares'],
+  [GOAL_KEY]: [v => Number.isInteger(v) && v >= 1 && v <= 7, 'meta semanal'],
+  'dt.ui.configAberta': [v => typeof v === 'boolean', 'preferências'],
+  'dt.ui.prOrdem': [v => isStr(v), 'preferências'],
+  [THEME_KEY]: [v => v === 'light' || v === 'dark', 'tema'],
+  'dt.ui.corpoSub': [v => isStr(v), 'preferências'],
+  'dt.ui.corpoItem': [v => isStr(v), 'preferências'],
+  'dt.ui.corpoPeriodo': [v => isStr(v), 'preferências'],
+};
+function buildBackup() {
+  const dados = {};
+  ALL_KEYS.forEach(k => { const v = store.get(k, undefined); if (v !== undefined) dados[k] = v; });
+  return { app: 'diario-treino', versao: 1, exportadoEm: new Date().toISOString(), dados };
+}
+function validateBackup(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { return { error: 'O arquivo não é um JSON válido.' }; }
+  if (!isObj(obj) || obj.app !== 'diario-treino') return { error: 'Este arquivo não é um backup do Diário de treino.' };
+  if (typeof obj.versao !== 'number' || obj.versao > 1) return { error: 'Este backup é de uma versão mais nova do app.' };
+  if (!isObj(obj.dados)) return { error: 'O backup não tem dados para restaurar.' };
+  const dados = {};
+  for (const k of ALL_KEYS) {
+    if (!(k in obj.dados)) continue;
+    const [fn, nome] = CHECKS[k];
+    if (!fn(obj.dados[k])) return { error: 'Os dados de ' + nome + ' estão inválidos. Nada foi alterado.' };
+    dados[k] = obj.dados[k];
+  }
+  if (Object.keys(dados).length === 0) return { error: 'O arquivo não contém nenhum dado do app.' };
+  const n = k => Array.isArray(dados[k]) ? dados[k].length : 0;
+  return { dados, resumo: { ex: n('dt.exercicios.v1'), wo: n('dt.treinos.v1'), hist: n('dt.historico.v1'), corpo: n(CORPO_KEY), em: isStr(obj.exportadoEm) ? obj.exportadoEm.slice(0, 10) : '' } };
+}
+const plural = (n, s, p) => n + ' ' + (n === 1 ? s : p);
+const readFile = f => f.text ? f.text() : new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result)); r.onerror = rej; r.readAsText(f); });
+
+const nativeDownload = (name, text) => {
+  try {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
+    return true;
+  } catch (e) { return false; }
+};
+let dlPromise = null;
+const getDownloads = () => {
+  if (!dlPromise) dlPromise = Promise.resolve().then(() => (window.claude && window.claude.use ? window.claude.use('downloads') : null)).catch(() => null);
+  return dlPromise;
+};
+
+function Drawer({ onClose, notify, remount }) {
+  const [txt, setTxt] = useState(null);       // backup em texto (plano B)
+  const [pending, setPending] = useState(null); // importação aguardando confirmação
+  const [err, setErr] = useState('');
+  const [step, setStep] = useState(0);        // reset: 0 = fechado, 1..3
+  const fileRef = useRef(null);
+  useEffect(() => { getDownloads(); }, []);
+  useScrollLock();
+  useEffect(() => {
+    const k = e => { if (e.key === 'Escape' && !txt && !pending && !step) onClose(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [onClose, txt, pending, step]);
+
+  const exportar = async () => {
+    setErr('');
+    const json = JSON.stringify(buildBackup(), null, 2);
+    const name = 'diario-treino-backup-' + todayStr() + '.json';
+    let dl = null;
+    try { dl = await Promise.race([getDownloads(), new Promise(r => setTimeout(() => r(null), 1500))]); } catch (e) { dl = null; }
+    if (dl && dl.save) {
+      try { await dl.save({ filename: name, data: json }); notify('Backup exportado'); return; }
+      catch (e) { if (e && e.code === 'declined') { notify('Exportação cancelada'); return; } }
+    }
+    if (nativeDownload(name, json)) { notify('Backup exportado'); return; }
+    setTxt({ json, name });
+  };
+  const copiar = async () => {
+    try { await navigator.clipboard.writeText(txt.json); notify('Backup copiado'); }
+    catch (e) { notify('Não foi possível copiar. Selecione o texto e copie.'); }
+  };
+  const escolher = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    setErr('');
+    let text = '';
+    try { text = await readFile(f); } catch (x) { setErr('Não foi possível ler o arquivo.'); return; }
+    const v = validateBackup(text);
+    if (v.error) setErr(v.error); else setPending(v);
+  };
+  const aplicar = () => {
+    const dados = pending.dados; setPending(null);
+    storeFrozen = true;
+    ALL_KEYS.forEach(k => { if (k in dados) store.set(k, dados[k]); else if (k !== THEME_KEY) store.remove(k); });
+    remount('Backup restaurado');
+  };
+  const resetar = () => {
+    setStep(0); storeFrozen = true;
+    ALL_KEYS.forEach(k => { if (k !== THEME_KEY) store.remove(k); });
+    remount('Dados resetados');
+  };
+  const R = pending && pending.resumo;
+  const STEPS = [
+    ['Resetar todos os dados?', 'Exercícios, treinos, histórico e medidas serão apagados. (confirmação 1 de 3)', 'Continuar'],
+    ['Tem certeza?', 'Isso não pode ser desfeito. Se quiser, exporte um backup antes. (confirmação 2 de 3)', 'Sim, continuar'],
+    ['Última confirmação', 'Tudo será apagado e o app volta aos exemplos iniciais. (confirmação 3 de 3)', 'Apagar tudo'],
+  ];
+
+  const Row = ({ icon: I, title, sub, onClick }) => (
+    <button type="button" onClick={onClick} className="press w-full flex items-center gap-3.5 px-3 py-3 rounded-xl text-left hover:bg-slate-50">
+      <span className="h-10 w-10 rounded-xl grid place-items-center bg-slate-100 text-slate-700"><I size={20} /></span>
+      <span className="flex-1 min-w-0">
+        <span className="block text-[15px] font-semibold">{title}</span>
+        <span className="block text-[13px] text-slate-500">{sub}</span>
+      </span>
+    </button>
+  );
+
+  return (
+    <div className="fixed inset-0 z-40">
+      <div className="anim-fade absolute inset-0 bg-slate-900/30" onClick={onClose} />
+      <aside className="anim-drawer absolute left-0 top-0 bottom-0 w-[82%] max-w-[320px] bg-white shadow-xl flex flex-col pt-[env(safe-area-inset-top)]">
+        <div className="flex items-center justify-between px-4 h-16 border-b border-line shrink-0">
+          <span className="font-semibold text-[17px]">Menu</span>
+          <IconBtn label="Fechar menu" onClick={onClose}><X size={20} /></IconBtn>
+        </div>
+        <div className="flex-1 overflow-y-auto px-3 pt-4 pb-[calc(16px+env(safe-area-inset-bottom))] flex flex-col">
+          <h3 className="px-3 mb-1 text-[12px] font-medium text-slate-500">Seus dados</h3>
+          <Row icon={Download} title="Exportar backup (.json)" sub="Salva todos os dados do app" onClick={exportar} />
+          <Row icon={Upload} title="Importar backup (.json)" sub="Restaura a partir de um arquivo" onClick={() => fileRef.current && fileRef.current.click()} />
+          <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" aria-label="Arquivo de backup" onChange={escolher} />
+          {err && <p role="alert" className="mx-3 mt-2 text-[13px] font-medium text-red-600">{err}</p>}
+          {!lsOk && <p className="mx-3 mt-3 text-[12px] text-amber-700 bg-amber-100 rounded-lg px-3 py-2">O navegador bloqueou o armazenamento: os dados duram só até fechar a página. Exporte um backup para não perdê-los.</p>}
+
+          <div className="mt-auto pt-8 px-3">
+            <button type="button" onClick={() => setStep(1)} className="press h-9 -ml-1 px-1 rounded-lg text-[13px] text-slate-400 hover:text-red-600">Resetar todos os dados</button>
+          </div>
+        </div>
+      </aside>
+
+      {txt && (
+        <Sheet title="Backup em texto" onClose={() => setTxt(null)}>
+          <p className="text-[14px] text-slate-500">O download não funcionou neste navegador. Copie o texto abaixo e cole num arquivo <b>{txt.name}</b> para guardar.</p>
+          <textarea readOnly value={txt.json} onFocus={e => e.target.select()} aria-label="Conteúdo do backup"
+            className="mt-3 w-full h-48 p-3 rounded-xl border border-slate-300 bg-slate-50 text-[16px] leading-snug font-mono outline-none" />
+          <button type="button" onClick={copiar} className="press mt-3 w-full h-12 rounded-xl bg-navy text-white font-semibold hover:bg-[#1a3278]">Copiar backup</button>
+        </Sheet>
+      )}
+      {pending && (
+        <Confirm text="Substituir os dados atuais?"
+          sub={'O backup' + (R.em ? ' de ' + longDate(R.em) : '') + ' tem ' + plural(R.ex, 'exercício', 'exercícios') + ', ' + plural(R.wo, 'treino', 'treinos') + ', ' + plural(R.hist, 'sessão', 'sessões') + ' e ' + plural(R.corpo, 'registro corporal', 'registros corporais') + '. Tudo o que está no app agora será apagado.'}
+          yesLabel="Importar" onNo={() => setPending(null)} onYes={aplicar} />
+      )}
+      {step > 0 && (
+        <Confirm key={step} text={STEPS[step - 1][0]} sub={STEPS[step - 1][1]} yesLabel={STEPS[step - 1][2]} delay={1000}
+          onNo={() => setStep(0)} onYes={() => (step < 3 ? setStep(step + 1) : resetar())} />
+      )}
+    </div>
+  );
+}
+
+const TITLES = { home: 'Treino', hoje: 'Treino de Hoje', historico: 'Histórico e Calendário', exercicios: 'Meus Exercícios', treinos: 'Meus Treinos' };
+
+function App(props) {
+  const init = props.init || {};
+  const [tab, setTab] = useState(init.tab || 'treino');
+  const [stack, setStack] = useState(init.stack || ['home']);
+  const [drawer, setDrawer] = useState(false);
+  const [exercises, setExercises] = usePersisted('dt.exercicios.v1', SEED_EX);
+  const [workouts, setWorkouts] = usePersisted('dt.treinos.v1', SEED_WO);
+  const [records, setRecords] = usePersisted(CORPO_KEY, []);
+  const [mList, setMList] = usePersisted(LIST_KEY, MEASURES);
+  useEffect(() => {
+    const fix = { braco_esq: 'Braço Esq', braco_dir: 'Braço Dir', abdomen_inf: 'Abdômen Inf', coxa_esq: 'Coxa Esq', coxa_dir: 'Coxa Dir', pant_esq: 'Panturrilha Esq', pant_dir: 'Panturrilha Dir' };
+    if (mList.some(m => fix[m.k] === m.label)) setMList(l => l.map(m => fix[m.k] === m.label ? { ...m, label: m.label + '.' } : m));
+  }, []);
+  const [active, setActive] = usePersisted(MED_KEY, () => MEASURES.map(m => m.k));
+  const [visible, setVisible] = usePersisted(VIS_KEY, () => ['peso', ...MEASURES.map(m => m.k)]);
+  const [theme, setTheme] = usePersisted(THEME_KEY, 'light');
+  const [goal, setGoal] = usePersisted(GOAL_KEY, 2);
+  const [cats, setCats] = usePersisted(CATS_KEY, DEFAULT_CATS);
+  const [corpoForm, setCorpoForm] = useState(() => newForm());
+  const [toast, setToast] = useState(null);
+  const timer = useRef(null);
+  const dark = theme === 'dark';
+
+  useEffect(() => {
+    const h = window.claude && window.claude.hot;
+    if (h && h.snapshot) h.snapshot(() => ({ tab, stack }));
+  }, [tab, stack]);
+  useEffect(() => {
+    const r = document.documentElement;
+    r.classList.toggle('dark', dark);
+    r.style.colorScheme = dark ? 'dark' : 'light';
+  }, [dark]);
+
+  const screen = stack[stack.length - 1];
+  const go = s => setStack(st => [...st, s]);
+  const back = () => setStack(st => st.length > 1 ? st.slice(0, -1) : st);
+  const notify = useCallback((msg, undo) => {
+    clearTimeout(timer.current);
+    setToast({ msg, undo, key: Date.now() });
+    timer.current = setTimeout(() => setToast(null), 3000);
+  }, []);
+  useEffect(() => { if (props.bootMsg) notify(props.bootMsg); return () => clearTimeout(timer.current); }, []);
+  const doUndo = () => { if (toast && toast.undo) toast.undo(); clearTimeout(timer.current); setToast(null); };
+
+  const catsEff = useMemo(() => {
+    const extra = [...new Set(exercises.map(e => e.cat))].filter(c => !cats.includes(c));
+    return extra.length ? [...cats, ...extra] : cats;
+  }, [cats, exercises]);
+  const addCat = useCallback(name => setCats(cs => cs.some(c => c.toLowerCase() === name.toLowerCase()) ? cs : [...cs, name]), []);
+  const isWorkout = screen.startsWith('treino:');
+  const wo = isWorkout ? workouts.find(w => w.id === screen.slice(7)) : null;
+  const title = tab === 'corpo' ? 'Corpo' : isWorkout ? (wo ? wo.name : 'Treino') : TITLES[screen];
+  const nested = tab === 'treino' && stack.length > 1;
+  const NAV_T = dark ? '#8DB0FF' : '#1E3A8A', NAV_C = dark ? '#34D399' : '#059669';
+  const lineC = tab === 'treino' ? (dark ? '#60A5FA' : '#2563EB') : (dark ? '#CBD5E1' : '#0F172A');
+
+  let body;
+  if (tab === 'corpo') body = <BodyTab records={records} setRecords={setRecords} list={mList} setList={setMList} active={active} setActive={setActive} visible={visible} setVisible={setVisible} form={corpoForm} setForm={setCorpoForm} notify={notify} />;
+  else if (screen === 'home') body = <Home go={go} />;
+  else if (screen === 'hoje') body = <Today workouts={workouts} setWorkouts={setWorkouts} exercises={exercises} setExercises={setExercises} go={go} back={back} notify={notify} />;
+  else if (screen === 'historico') body = <HistoryScreen workouts={workouts} exercises={exercises} setExercises={setExercises} notify={notify} goal={goal} setGoal={setGoal} />;
+  else if (screen === 'exercicios') body = <Exercises exercises={exercises} setExercises={setExercises} setWorkouts={setWorkouts} cats={catsEff} setCats={setCats} notify={notify} />;
+  else if (screen === 'treinos') body = <Workouts workouts={workouts} setWorkouts={setWorkouts} exercises={exercises} go={go} />;
+  else if (isWorkout) body = <WorkoutDetail key={screen} id={screen.slice(7)} workouts={workouts} setWorkouts={setWorkouts}
+    exercises={exercises} setExercises={setExercises} back={back} notify={notify} />;
+
+  const [slide, setSlide] = useState('');
+  const switchTab = t => { if (t === tab && t === 'treino') setStack(['home']); setSlide(''); setTab(t); };
+  const sw = useRef(null);
+  const onTS = e => {
+    sw.current = null;
+    if (drawer || e.touches.length !== 1) return;
+    const t = e.target;
+    if (!t.closest || t.closest('input,textarea,select,[role=dialog],[role=alertdialog],[data-noswipe],svg,nav')) return;
+    for (let n = t; n && n !== document.body; n = n.parentElement) {
+      if (n.scrollWidth > n.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(n).overflowX)) return;
+    }
+    const p = e.touches[0];
+    sw.current = { x: p.clientX, y: p.clientY, t: Date.now() };
+  };
+  const onTE = e => {
+    const s0 = sw.current; sw.current = null;
+    if (!s0 || drawer || document.querySelector('[role=dialog],[role=alertdialog]')) return;
+    const p = e.changedTouches[0], dx = p.clientX - s0.x, dy = p.clientY - s0.y;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5 || Date.now() - s0.t > 700) return;
+    if (dx < 0 && tab === 'treino' && !nested) { setSlide('r'); setTab('corpo'); }
+    else if (dx > 0 && tab === 'corpo') { setSlide('l'); setTab('treino'); }
+    else if (dx > 0 && nested && s0.x > 28) { setSlide('l'); back(); }
+  };
+
+  return (
+    <CatsCtx.Provider value={catsEff}>
+    <CatsApi.Provider value={addCat}>
+    <div className="min-h-screen min-h-[100dvh] bg-bg overflow-x-hidden">
+      <div onTouchStart={onTS} onTouchEnd={onTE} className="mx-auto max-w-[480px] min-h-screen min-h-[100dvh] relative bg-bg sm:border-x sm:border-line">
+        <header className="sticky top-0 z-30 bg-white border-b border-line pt-[env(safe-area-inset-top)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <div className="relative flex items-center gap-1.5 px-2.5 h-14">
+            {nested
+              ? <IconBtn label="Voltar" onClick={back} className="!h-10 !w-10"><ChevronLeft size={24} /></IconBtn>
+              : <IconBtn label="Abrir menu" onClick={() => setDrawer(true)} className="!h-10 !w-10"><Menu size={22} /></IconBtn>}
+            <h1 key={title} className="anim-fade absolute left-1/2 -translate-x-1/2 max-w-[62%] truncate text-center text-[18px] font-bold tracking-tight pointer-events-none">{title}</h1>
+            <span className="flex-1" />
+            {tab === 'treino' && screen === 'home' && (
+              <button type="button" onClick={() => setTheme(dark ? 'light' : 'dark')} aria-label={dark ? 'Usar modo claro' : 'Usar modo escuro'} title={dark ? 'Modo claro' : 'Modo escuro'}
+                className="press h-10 w-10 shrink-0 grid place-items-center rounded-xl text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-navy">
+                {dark ? <Sun size={21} /> : <Moon size={20} />}
+              </button>
+            )}
+            {!lsOk && <span className="text-[12px] text-amber-700 bg-amber-100 rounded-full px-2 py-0.5" title="O navegador bloqueou o armazenamento; os dados duram só até fechar a página.">temp.</span>}
+          </div>
+          <span aria-hidden="true" className="absolute left-0 right-0 bottom-0 h-[2px] transition-colors duration-300" style={{ background: lineC }} />
+        </header>
+
+        <main key={tab + screen} className={(slide === "r" ? "anim-sr " : slide === "l" ? "anim-sl " : "") + "px-4 pt-5 pb-[calc(96px+env(safe-area-inset-bottom))]"}>{body}</main>
+
+        <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 z-30 w-full max-w-[480px] bg-white border-t border-line pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <div className="flex h-[58px]">
+            {[['treino', 'Treino', Dumbbell, NAV_T], ['corpo', 'Corpo', PersonStanding, NAV_C]].map(([k, label, I, c]) => {
+              const on = tab === k;
+              return (
+                <button key={k} onClick={() => switchTab(k)} aria-label={label} aria-current={on ? 'page' : undefined}
+                  className="press relative flex-1 min-w-0 flex items-center justify-center" style={{ color: on ? c : undefined }}>
+                  <span aria-hidden="true" className={'absolute top-0 left-4 right-4 h-[2px] rounded-b origin-center transition-transform duration-300 ' + (on ? 'scale-x-100' : 'scale-x-0')} style={{ background: c }} />
+                  <I size={22} strokeWidth={on ? 2.3 : 2} className={'transition-all duration-300 ' + (on ? 'scale-[1.15]' : 'scale-100 text-slate-400')} />
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        {drawer && <Drawer onClose={() => setDrawer(false)} notify={notify} remount={props.remount} />}
+        <Toast toast={toast} onUndo={doUndo} />
+      </div>
+    </div>
+    </CatsApi.Provider>
+    </CatsCtx.Provider>
+  );
+}
+
+function Root({ init }) {
+  const [epoch, setEpoch] = useState(0);
+  const [boot, setBoot] = useState(null);
+  const remount = msg => { setBoot(msg || null); setEpoch(e => e + 1); };
+  useEffect(() => { storeFrozen = false; }, [epoch]);
+  return <App key={epoch} init={epoch ? {} : init} bootMsg={boot} remount={remount} />;
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+const start = d => root.render(<Root init={d || {}} />);
+const hot = window.claude && window.claude.hot;
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      try { navigator.serviceWorker.register('./sw.js').catch(function () {}); } catch (e) {}
+    });
+  }
+</script>
+</body>
+</html>
