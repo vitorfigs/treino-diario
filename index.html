@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Aplicativo web de diário de treino pessoal, focado em celular, com abas Treino e Corpo na barra inferior. Na aba Corpo registra peso e medidas em cm e mostra a evolução em gráfico. Tem modo escuro, backup e restauração em arquivo JSON. Permite cadastrar exercícios por grupo muscular, montar treinos reordenáveis e registrar o treino do dia com séries, repetições, peso, tonelagem, cardio e recordes pessoais, e ver o histórico num calendário mensal com recordes e estatísticas. Visual minimalista em cinza claro e cards brancos, como uma planilha com cara de app moderno. Também chamado de workout log ou caderno de academia.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-<script>try{if(JSON.parse(localStorage.getItem("dt.ui.tema"))==="dark")document.documentElement.classList.add("dark")}catch(e){}</script>
+<script>try{if(JSON.parse(localStorage.getItem("dt.ui.tema"))==="dark"){document.documentElement.classList.add("dark")}}catch(e){}</script>
 <script src="https://cdn.tailwindcss.com/3.4.16"></script>
 <script>
 tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','system-ui','sans-serif'],display:['Space Grotesk','Inter','system-ui','sans-serif']},colors:{bg:'#F4F6F9',navy:'#1E3A8A',bright:'#2563EB',soft:'#EFF6FF',mint:'#059669',line:'#DAE1EB'}}}}
@@ -135,7 +135,8 @@ html.dark,html.dark body{background:#0B1018;color:#E2E8F0}
 .dark input::placeholder,.dark textarea::placeholder{color:#5B6B83}
 .dark ::selection{background:rgba(96,165,250,.35)}
 </style>
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" id="meta-theme" content="#FFFFFF">
+<script>try{if(JSON.parse(localStorage.getItem("dt.ui.tema"))==="dark")document.getElementById("meta-theme").setAttribute("content","#151C29")}catch(e){}</script>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -2873,6 +2874,8 @@ function App(props) {
     const r = document.documentElement;
     r.classList.toggle('dark', dark);
     r.style.colorScheme = dark ? 'dark' : 'light';
+    const mt = document.getElementById('meta-theme');
+    if (mt) mt.setAttribute('content', dark ? '#151C29' : '#FFFFFF');
   }, [dark]);
 
   const screen = stack[stack.length - 1];
