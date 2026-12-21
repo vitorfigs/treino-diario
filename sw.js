@@ -1,5 +1,5 @@
-const CACHE_NAME = 'diario-treino-v4'; // troque o número a cada nova versão do index.html
-const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const CACHE_NAME = 'diario-treino-v5'; // troque o número a cada nova versão do index.html
+const ASSETS = ['./', './index.html', './icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

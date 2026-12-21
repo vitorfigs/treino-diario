@@ -137,9 +137,33 @@ html.dark,html.dark body{background:#0B1018;color:#E2E8F0}
 </style>
 <meta name="theme-color" id="meta-theme" content="#FFFFFF">
 <script>try{if(JSON.parse(localStorage.getItem("dt.ui.tema"))==="dark")document.getElementById("meta-theme").setAttribute("content","#151C29")}catch(e){}</script>
-<link rel="icon" type="image/png" href="icon-192.png">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<script>
+/* Manifest embutido: montado aqui e entregue ao navegador como um arquivo virtual (sem manifest.json). */
+(function () {
+  try {
+    if (location.protocol.indexOf('http') !== 0) return;
+    var base = new URL('./', location.href).href;
+    var manifest = {
+      id: base,
+      name: 'Diário de Treino',
+      short_name: 'Treino',
+      start_url: base,
+      scope: base,
+      display: 'standalone',
+      orientation: 'portrait',
+      background_color: '#F4F6F9',
+      theme_color: '#FFFFFF',
+      icons: [{ src: new URL('icon.png', base).href, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }]
+    };
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="mobile-web-app-capable" content="yes">
